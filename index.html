@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wiom — सभी कस्टमर सफ़र (Interactive)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+<style>
+  :root{
+    /* ── EXACT tokens from core/common/theme/Color.kt ── */
+    --bg-surface:#FAF9FC; --bg-white:#FFFFFF;
+    --bg-neutral-sec:#F1EDF7; --bg-neutral-ter:#E8E4F0; --bg-disable:#D7D3E0;
+    --brand:#D9008D; --brand100:#FFE5F6; --brand200:#FFCCED; --brand300:#FFB2E4; --brand500:#FF66C9; --brand-sec:#443152;
+    --pos:#008043; --pos100:#E1FAED; --pos200:#C9F0DD; --pos300:#A5E5C6;
+    --neg:#D92130; --neg100:#FFE5E7; --neg300:#FFB3B9;
+    --warn:#FF8000; --warn200:#FFE6CC; --warn700:#B85C00;
+    --caution500:#FFDA40; --caution200:#FFF2BF; --caution800:#806000;
+    --info:#6D17CE; --info100:#F1E5FF; --info300:#D6B2FF;
+    --text-pri:#161021; --text-sec:#665E75; --text-hint:#A7A1B2;
+    --stroke:#E8E4F0; --stroke-sec:#D7D3E0; --stroke-brand:#FFB2E4;
+    --chat-white:#FFFFFF; --chat-sec:#F5F6F7; --chat-ter:#EBEDF0;
+    /* radius from components (button 16dp) */
+    --r-btn:16px; --r-card:16px; --r-sheet:24px; --r-sm:10px; --r-pill:9999px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Noto Sans','Noto Sans Devanagari',sans-serif;background:#EEEAF3;color:var(--text-pri);-webkit-font-smoothing:antialiased}
+  .msr{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+  .msr.fill{font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 24}
+
+  /* ── type scale from Type.kt (Noto Sans) ── */
+  .t1{font-size:30px;line-height:40px;font-weight:700}
+  .t2{font-size:24px;line-height:32px;font-weight:700}
+  .t3{font-size:20px;line-height:28px;font-weight:500}
+  .t3b{font-size:20px;line-height:28px;font-weight:700}
+  .t4{font-size:16px;line-height:24px;font-weight:700}
+  .b1{font-size:16px;line-height:24px;font-weight:400}
+  .b1m{font-size:16px;line-height:24px;font-weight:500}
+  .b1b{font-size:16px;line-height:24px;font-weight:700}
+  .b2{font-size:14px;line-height:20px;font-weight:400}
+  .b2m{font-size:14px;line-height:20px;font-weight:500}
+  .b3{font-size:12px;line-height:16px;font-weight:400}
+  .l2{font-size:14px;line-height:20px;font-weight:600}
+  .l3{font-size:12px;line-height:16px;font-weight:600}
+
+  /* ── layout ── */
+  .app{display:flex;min-height:100vh}
+  .sidebar{width:266px;flex:0 0 266px;background:var(--bg-white);border-right:1px solid var(--stroke);position:sticky;top:0;height:100vh;overflow-y:auto;padding:18px 12px 40px}
+  .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px;border-bottom:1px solid var(--stroke);margin-bottom:6px}
+  .brand-logo{width:34px;height:34px;border-radius:9px;background:var(--brand);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:17px}
+  .brand-name{font-size:14px;font-weight:700}
+  .brand-sub{font-size:10.5px;font-weight:600;color:var(--text-hint);text-transform:uppercase;letter-spacing:.04em}
+  .nav-lbl{font-size:10.5px;font-weight:700;color:var(--text-hint);text-transform:uppercase;letter-spacing:.05em;padding:14px 10px 6px}
+  .navbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:right;padding:9px 11px;border:none;background:transparent;border-radius:10px;font-family:inherit;font-size:13px;font-weight:500;color:var(--text-sec);cursor:pointer;margin-bottom:2px}
+  .navbtn:hover{background:var(--bg-neutral-sec)}
+  .navbtn.active{background:var(--brand100);color:var(--brand);font-weight:700}
+  .navbtn .msr{font-size:19px}
+  .navbtn .n{margin-right:auto;font-size:10px;font-weight:700;color:var(--text-hint)}
+  .navbtn.active .n{color:var(--brand)}
+
+  .stage{flex:1;display:flex;flex-direction:column;align-items:center;padding:30px 20px 60px}
+  .flowhead{text-align:center;margin-bottom:6px;max-width:560px}
+  .flowhead .eb{font-size:11px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+  .flowhead h2{font-size:22px;font-weight:700;margin-bottom:4px}
+  .flowhead p{font-size:13.5px;color:var(--text-sec);margin-bottom:10px}
+
+  /* ── device ── */
+  .device{width:332px;border:12px solid #161021;border-radius:42px;background:#161021;box-shadow:0 12px 40px rgba(22,16,33,.28);position:relative}
+  .scr{background:var(--bg-surface);height:680px;border-radius:30px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:24px;background:#161021;border-bottom-left-radius:13px;border-bottom-right-radius:13px;z-index:40}
+  .statusbar{display:flex;justify-content:space-between;align-items:center;padding:9px 20px 3px;font-size:12px;font-weight:600}
+  .statusbar .ri{display:flex;gap:5px;align-items:center}.statusbar .ri .msr{font-size:15px}
+  /* WiomTopAppBar: back (left) + title + support + language (right) */
+  .topbar{display:flex;align-items:center;gap:4px;padding:4px 4px 4px;flex:0 0 auto}
+  .topbar .bk{width:40px;height:40px;border-radius:var(--r-pill);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#352D42}
+  .topbar .bk .msr{font-size:24px}
+  .topbar .bk:hover{background:var(--bg-neutral-sec)}
+  .topbar .bk.hide{visibility:hidden;cursor:default}
+  .topbar .tt{font-size:16px;font-weight:700;color:var(--text-pri);padding-left:2px}
+  .topbar .tt s{display:block;font-size:11px;font-weight:500;color:var(--text-hint);text-decoration:none}
+  .topbar .sp{flex:1}
+  .topbar .tbic{height:40px;min-width:40px;border-radius:var(--r-pill);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#352D42}
+  .topbar .tbic:hover{background:var(--bg-neutral-sec)}
+  .topbar .tbic .msr{font-size:22px}
+  .topbar .lang{font-size:13px;font-weight:700;padding:0 10px}
+  /* big left-aligned screen title (T2_24) — app's content-screen header */
+  .bigtitle{font-size:24px;line-height:32px;font-weight:700;color:var(--text-pri);margin:8px 2px 18px;white-space:pre-line}
+  .divider8{height:8px;background:var(--bg-neutral-sec);margin:2px -18px 16px}
+  .body{flex:1;overflow-y:auto;padding:6px 18px 14px}
+  .body::-webkit-scrollbar{width:0}
+  /* bottom CTA: fixed below the scrollable body (no gradient) — matches Scaffold bottom Column */
+  .footer{flex:0 0 auto;background:var(--bg-surface);border-top:1px solid var(--stroke);padding:12px 16px 16px}
+  .footer:empty{display:none}
+  .sticky-cta .btn:last-child{margin-bottom:0}
+
+  /* flat washes (NO gradients on content) */
+  .wash{border-radius:var(--r-card);padding:20px 16px;text-align:center;margin-bottom:14px}
+  .wash-brand{background:var(--brand100)}
+  .wash-pos{background:var(--pos100)}
+  .wash-warn{background:var(--warn200)}
+  .wash-info{background:var(--info100)}
+  .wash-neutral{background:var(--bg-neutral-sec)}
+  .iconcircle{width:72px;height:72px;border-radius:var(--r-pill);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px}
+  .iconcircle .msr{font-size:38px}
+  .ic-brand{background:var(--brand200)}.ic-brand .msr{color:var(--brand)}
+  .ic-pos{background:var(--pos200)}.ic-pos .msr{color:var(--pos)}
+  .ic-warn{background:#FFD9B3}.ic-warn .msr{color:var(--warn)}
+  .ic-info{background:var(--info100)}.ic-info .msr{color:var(--info)}
+  .ic-neutral{background:var(--bg-neutral-ter)}.ic-neutral .msr{color:var(--text-sec)}
+  .wash-neg{background:var(--neg100)} .ic-neg{background:var(--neg300)}.ic-neg .msr{color:var(--neg)}
+  .wash h3{font-size:18px;font-weight:700;line-height:1.3;margin-bottom:4px;white-space:pre-line}
+  .wash .sub{font-size:13px;color:var(--text-sec);line-height:1.45}
+
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:6px 12px;border-radius:var(--r-pill);margin-top:12px}
+  .chip .msr{font-size:15px}
+  .chip-clock{background:var(--warn200);color:var(--warn700)}.chip-clock .msr{color:var(--warn)}
+  .chip-pos{background:var(--pos100);color:var(--pos)}
+  .chip-neutral{background:var(--bg-neutral-ter);color:var(--text-sec)}
+
+  .card{background:var(--bg-white);border:1px solid var(--stroke);border-radius:var(--r-card);padding:14px;margin-bottom:12px}
+  .card.next{border-right:3px solid var(--brand)}
+  .card-h{font-size:12px;font-weight:700;color:var(--text-hint);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+  .card-h .msr{font-size:16px;color:var(--brand)}
+  .card p{font-size:13px;color:var(--text-sec)}
+  .card p b{color:var(--text-pri);font-weight:600}
+
+  /* milestone tracker (Status Hub) */
+  .track{background:var(--bg-white);border:1px solid var(--stroke);border-radius:var(--r-card);padding:14px;margin-bottom:12px}
+  .track-cap{font-size:11px;font-weight:700;color:var(--brand);margin-bottom:10px;display:flex;justify-content:space-between}
+  .track-cap b{color:var(--text-hint);font-weight:700}
+  .dots{display:flex;align-items:center}
+  .dots .d{width:15px;height:15px;border-radius:var(--r-pill);background:var(--bg-neutral-ter);flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+  .dots .d .msr{font-size:11px;color:#fff}
+  .dots .d.done{background:var(--pos)}
+  .dots .d.now{background:var(--brand);box-shadow:0 0 0 4px var(--brand100)}
+  .dots .sg{height:3px;flex:1;background:var(--bg-neutral-ter)}
+  .dots .sg.done{background:var(--pos)}
+  .track-now{margin-top:9px;font-size:12px;color:var(--text-sec)}
+  .track-now b{color:var(--text-pri)}
+
+  /* rows / selection */
+  .row{display:flex;align-items:center;gap:12px;padding:13px;border:1.5px solid var(--stroke);border-radius:var(--r-card);margin-bottom:10px;background:var(--bg-white);cursor:pointer}
+  .row.sel{border-color:var(--brand);background:var(--brand100)}
+  .row .lic{width:38px;height:38px;border-radius:var(--r-pill);background:var(--bg-neutral-sec);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .row .lic .msr{font-size:20px;color:var(--text-sec)}
+  .row.sel .lic{background:#fff}.row.sel .lic .msr{color:var(--brand)}
+  .row .rt{flex:1}.row .rt b{display:block;font-size:14px;font-weight:600;color:var(--text-pri)}
+  .row .rt span{font-size:12px;color:var(--text-hint)}
+  .radio{width:20px;height:20px;border-radius:var(--r-pill);border:2px solid var(--stroke-sec);flex:0 0 auto}
+  .radio.on{border-color:var(--brand);background:radial-gradient(var(--brand) 40%,#fff 44%)}
+
+  .field{background:var(--bg-white);border:1.5px solid var(--stroke-sec);border-radius:var(--r-card);padding:13px 14px;margin-bottom:6px;display:flex;align-items:center;gap:9px}
+  .field.focus{border-color:var(--brand)}
+  .field .msr{font-size:19px;color:var(--text-hint)}
+  .field .val{font-size:15px;color:var(--text-pri)}
+  .field .ph{font-size:15px;color:var(--text-hint)}
+  .flabel{font-size:13px;font-weight:600;color:var(--text-sec);margin:10px 2px 7px}
+  .fhint{font-size:11.5px;color:var(--text-hint);margin:0 2px 12px}
+
+  .otp{display:flex;gap:10px;justify-content:center;margin:14px 0}
+  .otp .o{width:52px;height:58px;border:1.5px solid var(--stroke-sec);border-radius:var(--r-card);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;background:var(--bg-white)}
+  .otp .o.f{border-color:var(--brand);color:var(--brand)}
+
+  .steps3{margin-bottom:12px}
+  .stp{display:flex;gap:12px;align-items:flex-start;padding:10px 0}
+  .stp .num{width:32px;height:32px;border-radius:var(--r-pill);background:var(--brand100);color:var(--brand);display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 auto}
+  .stp .num .msr{font-size:18px}
+  .stp .sx b{font-size:14px;font-weight:600;display:block;color:var(--text-pri)}
+  .stp .sx span{font-size:12px;color:var(--text-sec)}
+
+  .chk{display:flex;align-items:center;gap:11px;padding:9px 2px;font-size:13.5px;color:var(--text-sec)}
+  .chk .msr{font-size:20px}
+  .chk.done{color:var(--text-pri)}.chk.done .msr{color:var(--pos)}
+  .chk.now{color:var(--text-pri);font-weight:600}.chk.now .msr{color:var(--brand)}
+  .chk.todo .msr{color:var(--text-hint)}
+
+  .tech{display:flex;gap:12px;align-items:center;background:var(--bg-white);border:1px solid var(--stroke);border-radius:var(--r-card);padding:13px;margin-bottom:12px}
+  .tech .ava{width:52px;height:52px;border-radius:var(--r-pill);background:var(--brand-sec);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px;flex:0 0 auto}
+  .tech .ti b{font-size:15px;font-weight:700}
+  .tech .ti .rl{font-size:12px;color:var(--text-hint)}
+  .tech .ti .rt{font-size:12px;color:var(--pos);font-weight:600;display:flex;align-items:center;gap:3px;margin-top:1px}
+  .tech .ti .rt .msr{font-size:14px}
+  .tech .cl{width:42px;height:42px;border-radius:var(--r-pill);background:var(--pos100);display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer}
+  .tech .cl .msr{font-size:20px;color:var(--pos)}
+
+  .speed{display:flex;gap:10px;justify-content:center;margin:6px 0}
+  .speed .sc{background:var(--pos100);border-radius:var(--r-sm);padding:10px 18px;text-align:center}
+  .speed .sc b{font-size:22px;color:var(--pos);display:block;font-weight:700}
+  .speed .sc span{font-size:10px;color:var(--pos)}
+
+  .radar{width:96px;height:96px;border-radius:var(--r-pill);margin:6px auto 12px;background:var(--brand100);position:relative;display:flex;align-items:center;justify-content:center}
+  .radar:before,.radar:after{content:"";position:absolute;border:2px solid var(--brand);border-radius:var(--r-pill);opacity:0;animation:ping 2.2s ease-out infinite}
+  .radar:after{animation-delay:1.1s}
+  @keyframes ping{0%{width:34px;height:34px;opacity:.6}100%{width:96px;height:96px;opacity:0}}
+  .radar .msr{font-size:34px;color:var(--brand);z-index:2}
+  .spin{animation:rot 1.1s linear infinite;display:inline-block}
+  @keyframes rot{to{transform:rotate(360deg)}}
+
+  .amount{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--stroke)}
+  .amount:last-child{border-bottom:none}
+  .amount .al{font-size:14px;color:var(--text-sec)}
+  .amount .av{font-size:15px;font-weight:700;color:var(--text-pri)}
+  .amount.total .al{font-weight:700;color:var(--text-pri)}.amount.total .av{color:var(--brand);font-size:18px}
+
+  .qr{width:150px;height:150px;border-radius:var(--r-card);background:#fff;border:1px solid var(--stroke);margin:8px auto;display:flex;align-items:center;justify-content:center}
+  .qr .msr{font-size:96px;color:var(--text-pri)}
+
+  /* buttons (RoundedCornerShape 16dp, full width) */
+  .btn{display:block;width:100%;text-align:center;padding:14px 16px;border-radius:var(--r-btn);font-family:inherit;font-size:16px;border:none;cursor:pointer;margin-bottom:9px;line-height:1.3}
+  .btn.pri{background:var(--brand);color:#FAF9FC;font-weight:700}
+  .btn.sec{background:var(--brand500);color:#161021;font-weight:500}
+  .btn.light{background:var(--brand100);color:var(--brand);font-weight:700}
+  .btn.ghost{background:transparent;color:var(--text-sec);font-weight:600}
+  .btn.danger{background:var(--bg-white);color:var(--neg);border:1.5px solid var(--neg300);font-weight:700}
+  .btn:active{transform:scale(.99)}
+  .tnc{font-size:11px;color:var(--text-hint);text-align:center;margin-top:2px}
+  .tnc b{color:var(--brand)}
+
+  /* chat surface */
+  .chatwin{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}
+  .bub{max-width:86%;padding:10px 13px;border-radius:16px;font-size:13.5px;line-height:1.45}
+  .bub.bot{align-self:flex-start;background:var(--chat-white);border:1px solid var(--stroke);border-bottom-right-radius:5px}
+  .bub.me{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-left-radius:5px}
+  .stickybar{display:flex;align-items:center;gap:8px;padding:10px 13px;border-radius:var(--r-card);font-size:13px;font-weight:600;margin-bottom:12px}
+  .stickybar .msr{font-size:18px}
+  .sb-pos{background:var(--pos100);color:var(--pos)}
+  .sb-warn{background:var(--warn200);color:var(--warn700)}.sb-warn .msr{color:var(--warn)}
+  .sb-info{background:var(--info100);color:var(--info)}
+  .suggest{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+  .suggest .sg{font-size:12.5px;color:var(--brand);border:1.5px solid var(--brand300);border-radius:var(--r-pill);padding:7px 13px;background:var(--bg-white);cursor:pointer}
+  .suggest .sg:hover{background:var(--brand100)}
+  .chatbar{display:flex;align-items:center;gap:9px;padding:11px 14px;border:1.5px solid var(--stroke-sec);border-radius:var(--r-pill);background:var(--bg-white);font-size:13px;color:var(--text-hint)}
+  .chatbar .msr{font-size:20px;color:var(--text-sec)}.chatbar .gp{flex:1}
+  .planrow{display:flex;align-items:center;gap:12px;padding:14px;border:1.5px solid var(--stroke);border-radius:var(--r-card);margin-bottom:10px;background:var(--bg-white);cursor:pointer}
+  .planrow.sel{border-color:var(--brand);background:var(--brand100)}
+  .planrow .pn b{font-size:15px;font-weight:700;color:var(--text-pri)}.planrow .pn span{display:block;font-size:12px;color:var(--text-hint)}
+  .planrow .pp{margin-left:auto;font-size:16px;font-weight:700;color:var(--brand)}
+  .badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:var(--r-pill);background:var(--pos100);color:var(--pos);margin-left:6px}
+
+  /* bottom controls under device */
+  .controls{display:flex;align-items:center;gap:14px;margin-top:16px;background:var(--bg-white);border:1px solid var(--stroke);border-radius:var(--r-pill);padding:8px 10px;box-shadow:0 2px 8px rgba(22,16,33,.06)}
+  .cbtn{display:flex;align-items:center;gap:6px;border:none;background:transparent;font-family:inherit;font-size:13px;font-weight:600;color:var(--text-sec);cursor:pointer;padding:7px 12px;border-radius:var(--r-pill)}
+  .cbtn:hover{background:var(--bg-neutral-sec);color:var(--text-pri)}
+  .cbtn[disabled]{opacity:.35;cursor:default}
+  .cbtn .msr{font-size:18px}
+  .progress{font-size:12px;color:var(--text-hint);font-weight:600;min-width:88px;text-align:center}
+  .hint{font-size:12px;color:var(--text-hint);margin-top:10px;display:flex;align-items:center;gap:6px}
+  .hint .msr{font-size:15px;color:var(--brand)}
+
+  /* note panel */
+  .note{max-width:520px;margin-top:14px;background:var(--info100);border:1px solid var(--info300);border-radius:var(--r-card);padding:13px 16px;display:none}
+  .note.open{display:block}
+  .note .nh{font-size:12px;font-weight:700;color:var(--info);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px;display:flex;align-items:center;gap:6px}
+  .note .nh .msr{font-size:16px}
+  .note p{font-size:13px;color:var(--text-sec);line-height:1.5}
+  .note p b{color:var(--text-pri)}
+  .tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:var(--r-pill);margin-bottom:7px}
+  .tag.new{background:var(--brand100);color:var(--brand)}
+  .tag.keep{background:var(--pos100);color:var(--pos)}
+  .tag.os{background:var(--info100);color:var(--info)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="stage">
+    <div class="flowhead" id="flowhead"></div>
+    <div class="device"><div class="notch"></div><div class="scr">
+      <div class="statusbar"><span>9:41</span><span class="ri"><span class="msr">signal_cellular_alt</span><span class="msr">wifi</span><span class="msr">battery_full</span></span></div>
+      <div class="topbar" id="topbar"></div>
+      <div class="body" id="screen"></div>
+      <div class="footer" id="footer"></div>
+    </div></div>
+    <div class="controls">
+      <button class="cbtn" id="cbBack"><span class="msr">arrow_forward_ios</span> पीछे</button>
+      <span class="progress" id="prog"></span>
+      <button class="cbtn" id="cbRestart"><span class="msr">replay</span> शुरू से</button>
+      <button class="cbtn" id="cbNote"><span class="msr">info</span> नोट</button>
+    </div>
+    <div class="hint"><span class="msr">touch_app</span> बटन दबाकर अगली स्क्रीन पर जाएँ — यह असली ऐप की तरह चलता है</div>
+    <div class="note" id="note"></div>
+  </div>
+</div>
+<script>
+function msr(n,f){return '<span class="msr'+(f?' fill':'')+'">'+n+'</span>';}
+
+/* milestone tracker: 7 stages */
+var TRACK=["बुकिंग","पता","पार्टनर","स्लॉट","टेक्नीशियन","इंस्टॉल","चालू"];
+function track(done,nowText){
+  var d='';
+  for(var i=0;i<7;i++){
+    var cls=i<done?'d done':(i===done?'d now':'d');
+    d+='<div class="'+cls+'">'+(i<done?msr('check'):'')+'</div>';
+    if(i<6)d+='<div class="sg '+(i<done?'done':'')+'"></div>';
+  }
+  var pct=Math.round(done/7*100);
+  return '<div class="track"><div class="track-cap"><span>चरण '+Math.min(done+1,7)+' / 7</span><b>'+pct+'%</b></div><div class="dots">'+d+'</div>'
+    +(nowText?'<div class="track-now">'+nowText+'</div>':'')+'</div>';
+}
+function wash(tone,ic,icTone,title,sub,chip){
+  return '<div class="wash wash-'+tone+'"><div class="iconcircle ic-'+icTone+'">'+msr(ic,true)+'</div>'
+    +'<h3>'+title+'</h3>'+(sub?'<div class="sub">'+sub+'</div>':'')+(chip||'')+'</div>';
+}
+function chip(cls,ic,txt){return '<div class="chip '+cls+'">'+msr(ic)+txt+'</div>';}
+function card(h,ic,body,cls){return '<div class="card '+(cls||'')+'"><div class="card-h">'+msr(ic)+h+'</div>'+body+'</div>';}
+function btn(t,act,style,to){return '<button class="btn '+style+'" data-act="'+act+'"'+(to?' data-to="'+to+'"':'')+'>'+t+'</button>';}
+
+/* ============ FLOWS ============ */
+var FLOWS=[];
+
+FLOWS.push({ id:"area", group:"नेट लगवाने का सफ़र", nav:"इलाक़ा जाँच", eb:"फ़्लो 1 · Acquire",
+  title:"इलाक़ा जाँच और शुरुआत", desc:"लोकेशन → सर्विस उपलब्ध? → कैसे चलेगा → खर्चा। (असली ऐप का कंटेंट)",
+  screens:[
+    {id:"home", top:{t:"व्योम", sup:true}, note:{tag:"keep",h:"असली ऐप जैसा + OS",p:"<b>SplashHomeScreen</b> का असली कंटेंट। OS जोड़: लौटने वाले ग्राहक को ‘पुनः स्वागत’ (CM मेमोरी) — पुराना ऐप लॉगआउट पर सब मिटा देता है।"},
+     body:wash("brand","wifi","brand","रिचार्ज वाला घर का नेट","जब चाहिए, तब रिचार्ज।")
+       +card("नमस्ते, शर्मा जी","waving_hand","<p>आपका पुनः स्वागत है — जहाँ छोड़ा था वहीं से शुरू करें।</p>","next")
+       +'<div class="sticky-cta">'+btn("मेरे इलाके में है या नहीं?","next","pri")+'<div class="tnc">सिर्फ़ इलाके की जाँच करने के लिए</div>'+btn("पहले से व्योम लगा हुआ है","none","ghost")+'</div>'},
+    {id:"checking", top:{t:"व्योम", back:true}, note:{tag:"keep",h:"बैकएंड जाँच",p:"<b>LocationCheckLoadingScreen</b> — GPS से सर्विस-एबिलिटी API कॉल। पुराने ऐप जैसा।"},
+     body:'<div class="wash wash-brand"><div class="radar">'+msr("my_location")+'</div><h3>आपकी जगह पर नेट चेक कर रहे हैं...</h3></div>'
+       +'<div class="sticky-cta">'+btn("उपलब्ध है — आगे बढ़ें","next","pri")+btn("उपलब्ध नहीं (डेमो देखें)","go","ghost","area:unserviceable")+'</div>'},
+    {id:"serviceable", top:{t:"व्योम", back:true}, note:{tag:"keep",h:"असली ऐप जैसा",p:"<b>ServiceableScreen</b> का असली कंटेंट — “यहाँ घर का नेट लग सकता है”।"},
+     body:wash("pos","check_circle","pos","यहाँ घर का नेट लग सकता है","",chip("chip-pos","bolt","3–5 दिन में सेटअप"))
+       +'<div class="sticky-cta">'+btn("इसे कैसे चलाना है?","next","pri")+btn("किसी और जगह के लिए चेक करें","none","light")+'</div>'},
+    {id:"how", top:{t:"कैसे चलेगा", back:true}, note:{tag:"keep",h:"असली ऐप जैसा",p:"<b>HowItWorksScreen</b> का असली कंटेंट — नेट बॉक्स, रिचार्ज, परिवार।"},
+     body:'<div class="t4" style="margin:8px 2px 14px">रिचार्ज वाला नेट ऐसे चला सकते हैं</div>'
+       +'<div class="steps3">'
+       +'<div class="stp"><div class="num">'+msr("router")+'</div><div class="sx"><b>आपके घर में नेट बॉक्स लगता है</b></div></div>'
+       +'<div class="stp"><div class="num">'+msr("autorenew")+'</div><div class="sx"><b>जब चाहें, जितने दिन चाहें रिचार्ज करें</b><span>बिल्कुल मोबाइल रिचार्ज की तरह</span></div></div>'
+       +'<div class="stp"><div class="num">'+msr("groups")+'</div><div class="sx"><b>घर के सभी लोग चला सकते हैं</b><span>8–12 डिवाइस आसानी से — मोबाईल, लैपटॉप, टीवी</span></div></div></div>'
+       +'<div class="sticky-cta">'+btn("मेरे घर पर कैसे शुरू होगा?","next","pri")+'</div>'},
+    {id:"cost", top:{t:"शुरू करने के लिए", back:true}, note:{tag:"keep",h:"असली ऐप जैसा",p:"<b>CostBreakdownScreen</b> का असली कंटेंट + CTA। यहीं ‘विज़िट कन्फर्म’ पेमेंट = B2I की शुरुआत (booking_fee_paid)।"},
+     body:card("शुरू करने के लिए","receipt_long",
+        '<div class="amount"><span class="al">विज़िट कन्फर्म करने के लिए</span><span class="av">₹399</span></div>'
+       +'<div class="amount"><span class="al">नेट बॉक्स के लिए सिक्योरिटी</span><span class="av">₹500</span></div>'
+       +'<div class="amount"><span class="al">रिचार्ज (बाद में, जब चाहें)</span><span class="av">₹25+</span></div>')
+       +'<div class="chip chip-pos" style="margin:0 0 8px">'+msr("verified_user")+'नेट बॉक्स वापस → पैसे वापस</div>'
+       +'<p class="b3" style="color:var(--text-hint);padding:0 2px">शुरुआत में इसके अलावा कुछ और नहीं देना होता</p>'
+       +'<div class="sticky-cta">'+btn("₹399 देकर विज़िट कन्फर्म करें","go","pri","book:details")+'</div>'},
+    {id:"unserviceable", top:{t:"व्योम", back:true}, note:{tag:"new",h:"OS: नया (वेटलिस्ट)",p:"पुराना ऐप यहाँ अटक जाता था — कोई आगे का रास्ता नहीं। OS जोड़: ‘उपलब्ध होने पर सूचित करें’ वेटलिस्ट, जो माँग और इलाक़े का कवरेज सिग्नल बनाती है।"},
+     body:wash("warn","wrong_location","warn","हम अभी आपके इलाके में\nउपलब्ध नहीं हैं","जैसे ही हम आपके इलाके में आएँगे, आपको बता देंगे")
+       +'<div class="flabel">उपलब्ध होने पर सूचित करें</div><div class="field focus">'+msr("call")+'<span class="val">+91 98••• ••210</span></div>'
+       +'<div class="sticky-cta">'+btn("उपलब्ध होने पर सूचित करें","next","pri")+btn("अपने इलाके में दोबारा चेक करें","go","light","area:checking")+btn("हमसे बात करें","none","ghost")+'</div>'},
+    {id:"waitlisted", top:{t:"व्योम", back:false}, note:{tag:"new",h:"OS: वेटलिस्ट कन्फर्म",p:"माँग दर्ज हो गई — यह इलाक़ा कवरेज का सिग्नल बनता है। पुराने ऐप में यह जगह डेड-एंड थी।"},
+     body:wash("pos","mark_email_read","pos","आपको सूचित कर देंगे","जैसे ही व्योम आपके इलाके में आएगा, हम आपको कॉल या मैसेज करेंगे")
+       +'<div class="sticky-cta">'+btn("ठीक है","go","pri","area:home")+'</div>'}
+  ]});
+
+FLOWS.push({ id:"book", group:"नेट लगवाने का सफ़र", nav:"बुकिंग और पेमेंट", eb:"फ़्लो 2 · Onboard",
+  title:"बुकिंग और पेमेंट", desc:"जानकारी → OTP → लोकेशन → पेमेंट → बुकिंग पक्की। (3 पेमेंट तरीके — असली ऐप)",
+  screens:[
+    {id:"details", top:{back:true}, note:{tag:"os",h:"असली ऐप जैसा + OS (बड़ा बायाँ शीर्षक)",p:"<b>UserDetailsScreen</b> का असली कंटेंट। OS जोड़: OTP पर एक स्थायी <b>व्यक्ति-पहचान (person id)</b> बनती है — पुराने ऐप में पहचान सिर्फ़ सेशन का मोबाइल थी (CM)।"},
+     body:'<div class="bigtitle">आगे की प्रक्रिया के लिए</div><div class="flabel">आपका नंबर</div><div class="field focus">'+msr("call")+'<span class="val">9876543210</span></div><div class="fhint">इसी नंबर पर आगे की जानकारी मिलती है</div>'
+       +'<div class="flabel">आपका नाम</div><div class="field">'+msr("person")+'<span class="val">Ramesh</span></div>'
+       +'<div class="sticky-cta">'+btn("₹399 का भुगतान करें","next","pri")+'<div class="tnc">आगे बढ़ने पर आप हमारे <b>नियम और शर्तों</b> और <b>गोपनीयता नीति</b> से सहमत होते हैं</div></div>'},
+    {id:"otp", top:{t:"OTP डालें", back:true}, note:{tag:"keep",h:"असली ऐप जैसा",p:"<b>OtpVerificationScreen</b> — “9876543210 पर भेजे गए 4 अंकों का OTP डालें”।"},
+     body:'<div class="t4" style="margin:10px 2px 4px">9876543210 पर भेजे गए 4 अंकों का OTP डालें</div>'
+       +'<div class="otp"><div class="o f">4</div><div class="o f">2</div><div class="o f">9</div><div class="o">_</div></div>'
+       +'<p class="b2" style="text-align:center;color:var(--text-hint)">28 में OTP दोबारा प्राप्त करें</p>'
+       +'<div class="sticky-cta">'+btn("वेरीफाई करें","next","pri")+btn("नंबर बदलें","none","ghost")+'</div>'},
+    {id:"confirmloc", top:{t:"लोकेशन कन्फर्म करें", back:true}, note:{tag:"keep",h:"असली ऐप जैसा",p:"<b>ConfirmLocationScreen</b> — “ताकि आपका नेट सही पते पर लगे”।"},
+     body:wash("brand","where_to_vote","brand","पेमेंट से पहले नेट लगवाने की\nलोकेशन कन्फर्म करें","ताकि आपका नेट सही पते पर लगे")
+       +card("लोकेशन","place","<p>12-A, सेक्टर 4, इंदिरा नगर</p>")
+       +'<div class="sticky-cta">'+btn("मैं लोकेशन पर हूँ","next","pri")+btn("अभी लोकेशन पर नहीं हूँ","none","ghost")+'</div>'},
+    {id:"paymethod", top:{t:"भुगतान का तरीका", back:true}, note:{tag:"keep",h:"असली ऐप जैसा — 3 रेल",p:"<b>PaymentMethodScreen</b> — UPI/ऑनलाइन + “UPI/कार्ड नहीं है?” (QR/WhatsApp)। तीनों पेमेंट रेल बनी रहती हैं।"},
+     body:'<div class="t4" style="margin:8px 2px 12px">₹399 के भुगतान का तरीका चुनें</div>'
+       +'<div class="row sel"><div class="lic">'+msr("account_balance_wallet")+'</div><div class="rt"><b>UPI / ऑनलाइन भुगतान</b><span>UPI, क्रेडिट/डेबिट कार्ड और अन्य तरीक़े</span></div><div class="radio on"></div></div>'
+       +'<div class="row"><div class="lic">'+msr("qr_code_2")+'</div><div class="rt"><b>UPI/कार्ड नहीं है?</b><span>QR दिखाकर/WhatsApp से भुगतान</span></div><div class="radio"></div></div>'
+       +'<div class="sticky-cta">'+btn("₹399 भुगतान करें","next","pri")+'</div>'},
+    {id:"processing", top:{t:"धैर्य रखें", back:false}, note:{tag:"keep",h:"बैकएंड पोलिंग",p:"<b>PaymentProcessingScreen</b> — हर 5 सेकंड में स्थिति जाँची जाती है (40 बार)। पुराने ऐप जैसा।"},
+     body:'<div class="wash wash-brand"><div class="iconcircle ic-brand"><span class="spin">'+msr("progress_activity")+'</span></div><h3>धैर्य रखें</h3><div class="sub">₹399 भुगतान की स्थिति जाँची जा रही है</div></div>'
+       +'<p class="b2" style="text-align:center;color:var(--text-hint)">भुगतान पूरा होने तक इस स्क्रीन को बंद न करें</p>'
+       +'<div class="sticky-cta">'+btn("भुगतान सफल (डेमो)","next","pri")+btn("भुगतान असफल (डेमो)","go","ghost","book:failed")+'</div>'},
+    {id:"confirmed", top:{t:"नेट लगने की जानकारी", sub:"बुकिंग #WB-48213", back:false}, note:{tag:"new",h:"OS: यहीं सबसे बड़ा बदलाव",p:"पुराना <b>BookingConfirmedScreen</b> सिर्फ़ एक टाइटल + बटन था (63 लाइन)। अब यह ‘कब लगेगा’ ट्रैकर (Status Hub) की शुरुआत है — हर चरण दिखता है (C4)।"},
+     body:wash("pos","check_circle","pos","अब घर का नेट पक्का हुआ","₹399 दिया जा चुका है")
+       +track(1,"<b>अभी:</b> बुकिंग हो गई · <b>आगे:</b> नेट का नाम और पता")
+       +'<div class="sticky-cta">'+btn("अपने नेट का नाम रखें","go","pri","status:wifiname")+'</div>'},
+    {id:"failed", top:{t:"भुगतान", back:true}, note:{tag:"keep",h:"असली ऐप जैसा",p:"<b>PaymentFailedScreen</b> — “डेबिट की गई कोई भी राशि 4-7 दिनों के अंदर वापस आ जाएगी।” दोबारा प्रयास → पेमेंट तरीका।"},
+     body:wash("neg","error","neg","भुगतान असफल रहा!","डेबिट की गई कोई भी राशि 4-7 दिनों के अंदर वापस आ जाएगी।")
+       +'<div class="sticky-cta">'+btn("दोबारा प्रयास करें","go","pri","book:paymethod")+'</div>'}
+  ]});
+
+FLOWS.push({ id:"status", group:"नेट लगवाने का सफ़र", nav:"बुकिंग स्टेटस — कब लगेगा", eb:"फ़्लो 3 · Status Hub",
+  title:"बुकिंग स्टेटस — ‘कब लगेगा’", desc:"नाम → पता → कौन घर पर → पार्टनर → स्लॉट कन्फर्म। यहीं OS सबसे ज़्यादा जुड़ता है।",
+  screens:[
+    {id:"wifiname", top:{t:"नेट का नाम", back:true}, note:{tag:"keep",h:"असली ऐप जैसा",p:"<b>WifiNameSelectionScreen</b> — “घर के नेट का एक अच्छा-सा नाम रख लें।” सूची में से चुनें या अपना नाम लिखें।"},
+     body:'<div class="t4" style="margin:8px 2px 4px">घर के नेट का एक अच्छा-सा नाम रख लें।</div><p class="fhint">ये नाम आपके घर के नेट को पहचान देगा</p>'
+       +'<p class="b3" style="color:var(--text-sec);margin:0 2px 8px">इनमें से कोई एक नाम चुन सकते हैं :</p>'
+       +'<div class="row sel"><div class="rt"><b>Wiom_Sharma_5G</b></div><div class="radio on"></div></div>'
+       +'<div class="row"><div class="rt"><b>Sharma_Home</b></div><div class="radio"></div></div>'
+       +'<div class="field">'+msr("edit")+'<span class="ph">या अपनी पसंद का नाम लिखें</span></div>'
+       +'<div class="sticky-cta">'+btn("नाम सेव करें","next","pri")+'</div>'},
+    {id:"created", top:{t:"नेट लगने की जानकारी", sub:"बुकिंग #WB-48213", back:false}, note:{tag:"new",h:"OS: Status Hub",p:"पुराने ऐप में बुकिंग के बाद कोई ट्रैकर नहीं था (सीधे चैट)। अब हर चरण दिखता है — ‘कब लगेगा’ का जवाब ऐप में ही (नियम C4)।"},
+     body:wash("pos","check_circle","pos","अब घर का नेट आपके नाम पर है","अच्छा नाम रखा है 🙂")
+       +track(1,"<b>आगे:</b> इंजीनियर की विज़िट के लिए अपना पता दें")
+       +'<div class="sticky-cta">'+btn("अब पता भरें","next","pri")+'</div>'},
+    {id:"address", top:{t:"अपना पता दें", back:true}, note:{tag:"keep",h:"असली ऐप जैसा",p:"<b>SaveAddress</b> फ़्लो (पता + लैंडमार्क + वॉइस नोट + मैप) — अच्छा है, वैसा ही रखा।"},
+     body:'<div class="flabel">घर/फ्लैट और इलाका</div><div class="field focus">'+msr("home")+'<span class="val">12-A, सेक्टर 4, इंदिरा नगर</span></div>'
+       +'<div class="flabel">लैंडमार्क (वैकल्पिक)</div><div class="field">'+msr("place")+'<span class="ph">इंदिरा पार्क गेट के पास</span></div>'
+       +card("मैप और वॉइस नोट","map","<p>पिन सही न हो तो खींचकर ठीक करें · या टेक्नीशियन के लिए "+msr("mic")+" <b>वॉइस नोट</b> भेजें</p>")
+       +'<div class="sticky-cta">'+btn("पता सेव करें","next","pri")+'</div>'},
+    {id:"whohome", top:{t:"नेट लगने की जानकारी", back:true}, note:{tag:"new",h:"OS: बिल्कुल नई स्क्रीन",p:"पुराना ऐप मानता था कि बुकिंग करने वाला ही घर पर होगा — फेल इंस्टॉल की सबसे बड़ी वजह। OS में ‘कौन घर पर होगा’ एक ज़रूरी शर्त है (INV-B2I-02), इसके बिना पार्टनर असाइन नहीं होता।"},
+     body:wash("brand","person_pin_circle","brand","सेटअप के समय घर पर कौन होगा?","ताकि टेक्नीशियन सही व्यक्ति से मिल सके")
+       +'<div class="row sel"><div class="lic">'+msr("person")+'</div><div class="rt"><b>मैं खुद घर पर रहूँगा</b><span>+91 98••• ••210</span></div><div class="radio on"></div></div>'
+       +'<div class="row"><div class="lic">'+msr("group")+'</div><div class="rt"><b>कोई और रहेगा</b><span>उनका नाम और नंबर डालें</span></div><div class="radio"></div></div>'
+       +'<div class="sticky-cta">'+btn("कन्फर्म करें","next","pri")+'</div>'},
+    {id:"finding", top:{t:"नेट लगने की जानकारी", sub:"बुकिंग #WB-48213", back:false}, note:{tag:"new",h:"OS: नया (बैकएंड स्टेट दिखता है)",p:"पुराने ऐप में यहाँ कुछ नहीं दिखता था — ग्राहक अंधेरे में इंतज़ार करता था। अब ‘पार्टनर ढूँढ रहे हैं’ साफ़ दिखता है; पार्टनर न मिले तो अपने-आप दूसरा असाइन होता है।"},
+     body:'<div class="wash wash-brand"><div class="radar">'+msr("travel_explore")+'</div><h3>आपके इलाके का पार्टनर ढूँढ रहे हैं</h3><div class="sub">आमतौर पर 2 घंटे में</div></div>'
+       +track(2,"<b>व्योम काम कर रहा है</b> — आपको कुछ नहीं करना")
+       +card("हम आपको बता देंगे","notifications_active","<p>पार्टनर मिलते ही WhatsApp और ऐप पर सूचना मिलेगी।</p>")
+       +'<div class="sticky-cta">'+btn("स्लॉट तैयार हैं (डेमो)","next","pri")+'</div>'},
+    {id:"slot", top:{back:true}, note:{tag:"new",h:"असली ऐप + OS",p:"<b>SlotSelectionScreen</b> का कंटेंट (बड़ा बायाँ शीर्षक, जैसे असली ऐप में)। OS में साफ़ <b>टाइम विंडो</b> और साफ़-साफ़ ‘कन्फर्म’ — चुप्पी कभी कन्फर्मेशन नहीं मानी जाती (INV-B2I-01)। ‘इनमें से कोई नहीं’ = स्लॉट बदलने का हक़।"},
+     body:'<div class="bigtitle">नेट कब लगवाना चाहते हैं?</div>'
+       +chip("chip-clock","schedule","47 घंटे में जवाब दें")+'<div style="height:8px"></div>'
+       +'<div class="row sel"><div class="rt"><b>गुरुवार, 12 जून</b><span>दोपहर 2:00 – 4:00 बजे</span></div><div class="radio on"></div></div>'
+       +'<div class="row"><div class="rt"><b>शुक्रवार, 13 जून</b><span>सुबह 10:00 – 12:00 बजे</span></div><div class="radio"></div></div>'
+       +'<div class="row"><div class="rt"><b>शनिवार, 14 जून</b><span>शाम 4:00 – 6:00 बजे</span></div><div class="radio"></div></div>'
+       +'<div class="sticky-cta">'+btn("स्लॉट कन्फर्म करें","next","pri")+btn("इनमें से कोई नहीं चलेगा","go","light","status:reschedule")+btn("मैं जवाब न दूँ तो? (डेमो)","go","ghost","status:escalation")+'</div>'},
+    {id:"slotdone", top:{t:"नेट लगने की जानकारी", sub:"बुकिंग #WB-48213", back:false}, note:{tag:"new",h:"OS: ‘स्लॉट कन्फर्म’",p:"साफ़ शब्द ‘कन्फर्म’ + लॉग किया गया कमिटमेंट। स्लॉट बदलना किसी भी समय एक हक़ है (चैट में दबा हुआ नहीं)।"},
+     body:wash("pos","event_available","pos","आपका इंस्टॉलेशन तय हो गया","गुरुवार, 12 जून · दोपहर 2–4 बजे")
+       +track(4,"<b>आगे:</b> विज़िट के दिन टेक्नीशियन असाइन होगा, फिर नेट-बॉक्स की सिक्योरिटी")
+       +'<div class="sticky-cta">'+btn("आगे बढ़ें","go","pri","sd:tech")+btn("स्लॉट बदलें","go","light","status:reschedule")+'</div>'},
+    {id:"reschedule", top:{t:"स्लॉट बदलें", back:true}, note:{tag:"new",h:"OS: हर हाल में स्लॉट बदलने का हक़",p:"पुराने ऐप में स्लॉट बदलना चैट से होता था, गिना नहीं जाता था। OS में यह किसी भी चरण से एक हक़ है — गिना और सीमित (INV-B2I-05)। तय सीमा के बाद क्लोज़र-प्रस्ताव आता है।"},
+     body:'<div class="flabel">बदलने की वजह? (वैकल्पिक)</div>'
+       +'<div class="row sel"><div class="rt"><b>उस दिन घर पर नहीं रहूँगा</b></div><div class="radio on"></div></div>'
+       +'<div class="row"><div class="rt"><b>बाद की तारीख़ चाहिए</b></div><div class="radio"></div></div>'
+       +'<div class="flabel">नया समय चुनें</div>'
+       +'<div class="row"><div class="rt"><b>शनिवार, 14 जून</b><span>शाम 4:00 – 6:00 बजे</span></div><div class="radio"></div></div>'
+       +'<div class="row"><div class="rt"><b>रविवार, 15 जून</b><span>सुबह 11:00 – 1:00 बजे</span></div><div class="radio"></div></div>'
+       +'<div class="sticky-cta">'+btn("नए स्लॉट का अनुरोध करें","next","pri")+'</div>'},
+    {id:"rescheduledone", top:{t:"नेट लगने की जानकारी", sub:"बुकिंग #WB-48213", back:false}, note:{tag:"new",h:"OS: अनुरोध दर्ज",p:"RESCHEDULE_REQUESTED इवेंट — पुराना कन्फर्म स्लॉट रद्द। बचा हुआ रीशेड्यूल साफ़ दिखता है, कोई चुपचाप झटका नहीं।"},
+     body:wash("brand","event_repeat","brand","स्लॉट बदलने का अनुरोध हो गया","पार्टनर से नए समय माँगे हैं। आपका पुराना स्लॉट रद्द कर दिया।",chip("chip-clock","schedule","2 घंटे में नए स्लॉट"))
+       +track(3,"<b>आगे:</b> पार्टनर नए समय भेजेगा")
+       +card("ध्यान दें","info","<p>आपने <b>1 में से 1</b> रीशेड्यूल इस्तेमाल किया। एक और बदलाव पर कन्फर्म या बंद करने को कहा जाएगा।</p>")
+       +'<div class="sticky-cta">'+btn("नए स्लॉट देखें","go","pri","status:slot")+'</div>'},
+    {id:"escalation", top:{t:"नेट लगने की जानकारी", sub:"बुकिंग #WB-48213", back:true}, note:{tag:"new",h:"OS: नया (चुप्पी ≠ हाँ)",p:"पुराने ऐप में बुकिंग के बाद कोई टाइमआउट नहीं था — चुप ग्राहक हमेशा के लिए अटका रहता। OS में WhatsApp→कॉल→पुश का सिलसिला, फिर ईमानदार क्लोज़र-विद-रिफ़ंड। चुप्पी कभी ‘हाँ’ नहीं मानी जाती (C2)।"},
+     body:wash("brand","support_agent","brand","आपसे संपर्क करने की कोशिश कर रहे हैं","किसी भी समय स्लॉट कन्फर्म करके रिमाइंडर रोकें")
+       +card("हम कैसे पहुँच रहे हैं","forum",
+          '<div class="chk done">'+msr("check_circle",true)+' WhatsApp भेजा — पहुँचा, जवाब नहीं</div>'
+         +'<div class="chk now">'+msr("call")+' अभी कॉल कर रहे हैं (IVR)</div>'
+         +'<div class="chk todo">'+msr("notifications")+' पुश रिमाइंडर — अगर ज़रूरत पड़ी</div>')
+       +'<div class="sticky-cta">'+btn("मेरा स्लॉट अभी कन्फर्म करें","go","pri","status:slotdone")+btn("फिर भी जवाब न दूँ (डेमो)","go","ghost","status:closure")+'</div>'},
+    {id:"closure", top:{t:"नेट लगने की जानकारी", sub:"बुकिंग #WB-48213", back:true}, note:{tag:"new",h:"OS: ईमानदार क्लोज़र",p:"सभी चैनल आज़माने के बाद तीन साफ़ विकल्प — कन्फर्म / स्लॉट बदलें / कैंसिल+रिफ़ंड। कोई ऑटो-कन्फर्म नहीं। जवाब न मिले तो पूरा रिफ़ंड (S7)।"},
+     body:wash("warn","notifications_active","warn","हमें आपका जवाब चाहिए","हमने WhatsApp, कॉल और ऐप — सब आज़माया। कृपया चुनें, वरना हम इस बुकिंग को पूरे रिफ़ंड के साथ बंद कर देंगे।",chip("chip-clock","timer","आख़िरी मौका: 24 घंटे बाकी"))
+       +'<div class="sticky-cta">'+btn("मेरा स्लॉट कन्फर्म करें","go","pri","status:slotdone")+btn("स्लॉट बदलें","go","light","status:reschedule")+btn("कैंसिल करें और ₹399 रिफ़ंड लें","go","danger","status:dropped")+'</div>'},
+    {id:"dropped", top:{t:"नेट लगने की जानकारी", sub:"बुकिंग बंद", back:false}, note:{tag:"new",h:"OS: ईमानदार ड्रॉप + रिफ़ंड",p:"हर ड्रॉप पर एक साफ़ वजह दर्ज होती है; ‘अज्ञात’ नहीं चलता (INV-B2I-04)। शक का फ़ायदा ग्राहक को (C2)। बाद में कभी भी फिर से बुक कर सकते हैं।"},
+     body:wash("info","account_balance_wallet","info","बुकिंग बंद — पूरा रिफ़ंड भेजा जा रहा है","हम समय पर आपसे संपर्क नहीं कर पाए, इसलिए बिना किसी शुल्क के बंद कर दिया।")
+       +card("₹399 रिफ़ंड","payments","<p><b>रिफ़ंड शुरू</b> · 3–5 कामकाजी दिनों में आपके मूल तरीके में वापस।</p>")
+       +card("फिर से बुक करें","history","<p>आपका पता और जानकारी सेव है — दोबारा बुकिंग में एक मिनट से भी कम।</p>")
+       +'<div class="sticky-cta">'+btn("फिर से बुकिंग करें","go","pri","book:details")+'</div>'}
+  ]});
+
+FLOWS.push({ id:"sd", group:"नेट लगवाने का सफ़र", nav:"टेक्नीशियन और सिक्योरिटी", eb:"फ़्लो 4 · Technician + Security",
+  title:"टेक्नीशियन और नेट-बॉक्स सिक्योरिटी", desc:"टेक्नीशियन असाइन → विज़िट के समय नेट-बॉक्स की सिक्योरिटी → भुगतान।",
+  screens:[
+    {id:"tech", top:{t:"नेट लगने की जानकारी", sub:"आज · दोपहर 2–4 बजे", back:false}, note:{tag:"new",h:"OS: नई स्क्रीन (टेक्नीशियन)",p:"पुराने ऐप में टेक्नीशियन की जानकारी कभी नहीं दिखती थी। OS में नाम, रेटिंग, पहुँचने का समय और एक-टैप कॉल (S9)। टेक्नीशियन असाइन होने के बाद, विज़िट के समय नेट-बॉक्स की सिक्योरिटी ली जाती है।"},
+     body:wash("brand","engineering","brand","आपका टेक्नीशियन आ रहा है","",chip("chip-clock","near_me","लगभग 35 मिनट में पहुँचेंगे"))
+       +'<div class="tech"><div class="ava">रा</div><div class="ti"><b>राजेश कुमार</b><div class="rl">व्योम इंस्टॉल पार्टनर</div><div class="rt">'+msr("star",true)+' 4.8 · 320 इंस्टॉल</div></div><div class="cl">'+msr("call")+'</div></div>'
+       +track(5,"<b>अभी:</b> टेक्नीशियन रास्ते में · <b>आगे:</b> नेट-बॉक्स की सिक्योरिटी")
+       +'<div class="sticky-cta">'+btn("आगे बढ़ें","next","pri")+btn("टेक्नीशियन को कॉल करें","none","sec")+'</div>'},
+    {id:"summary", top:{t:"बिल का विवरण", back:true}, note:{tag:"keep",h:"असली ऐप जैसा",p:"<b>SecurityDepositSummaryScreen</b> — “नेट बॉक्स वापस करने पर ₹500 पूरे वापस मिल जाएंगे”।"},
+     body:'<div class="divider8"></div>'
+       +'<div class="amount" style="border:none;padding-top:4px"><span class="al">नेट बॉक्स की सिक्योरिटी</span><span class="av">₹500</span></div>'
+       +'<p class="b3" style="color:var(--pos);margin:0 2px 16px">नेट बॉक्स वापस करने पर ₹500 पूरे वापस मिल जाएंगे</p>'
+       +'<div class="amount total" style="border-top:1px solid var(--stroke);padding-top:18px"><span class="al">कुल देय</span><span class="av">₹500</span></div>'
+       +'<div class="sticky-cta">'+btn("भुगतान करें (₹500)","next","pri")+'</div>'},
+    {id:"method", top:{t:"भुगतान का तरीका", back:true}, note:{tag:"keep",h:"असली ऐप जैसा",p:"<b>SecurityDepositPaymentMethodScreen</b> — UPI/ऑनलाइन + “UPI/कार्ड नहीं है?”"},
+     body:'<div class="t4" style="margin:8px 2px 12px">₹500 के भुगतान का तरीका चुनें</div>'
+       +'<div class="row sel"><div class="lic">'+msr("account_balance_wallet")+'</div><div class="rt"><b>UPI / ऑनलाइन भुगतान</b><span>UPI, क्रेडिट/डेबिट कार्ड और अन्य तरीक़े</span></div><div class="radio on"></div></div>'
+       +'<div class="row"><div class="lic">'+msr("qr_code_2")+'</div><div class="rt"><b>UPI/कार्ड नहीं है?</b><span>QR/WhatsApp से</span></div><div class="radio"></div></div>'
+       +'<div class="sticky-cta">'+btn("₹500 भुगतान करें","next","pri")+'</div>'},
+    {id:"processing", top:{t:"धैर्य रखें", back:false}, note:{tag:"keep",h:"बैकएंड पोलिंग",p:"<b>SecurityDepositProcessingScreen</b> — 5 सेकंड पोलिंग। पुराने ऐप जैसा।"},
+     body:'<div class="wash wash-brand"><div class="iconcircle ic-brand"><span class="spin">'+msr("progress_activity")+'</span></div><h3>धैर्य रखें</h3><div class="sub">भुगतान की स्थिति जाँची जा रही है</div></div>'
+       +'<p class="b2" style="text-align:center;color:var(--text-hint)">भुगतान पूरा होने तक इस स्क्रीन को बंद न करें</p>'
+       +'<div class="sticky-cta">'+btn("भुगतान सफल (डेमो)","next","pri")+'</div>'},
+    {id:"success", top:{t:"भुगतान", back:false}, note:{tag:"keep",h:"असली ऐप जैसा",p:"<b>SecurityDepositSuccessScreen</b> — “भुगतान सफल हुआ!”"},
+     body:wash("pos","check_circle","pos","भुगतान सफल हुआ!","अमाउंट: ₹500")
+       +track(5,"<b>आगे:</b> टेक्नीशियन इंस्टॉलेशन शुरू करेंगे")
+       +'<div class="sticky-cta">'+btn("आगे बढ़ें","go","pri","install:installing")+'</div>'}
+  ]});
+
+FLOWS.push({ id:"install", group:"नेट लगवाने का सफ़र", nav:"नेट लगना और चालू होना", eb:"फ़्लो 5 · Install",
+  title:"नेट लगना और चालू होना", desc:"इंस्टॉल → कनेक्ट → स्पीड → पासवर्ड → बधाइयाँ।",
+  screens:[
+    {id:"installing", top:{t:"इंस्टॉलेशन चल रहा है", back:false}, note:{tag:"new",h:"OS: नई स्क्रीन",p:"विज़िट के दौरान ग्राहक को कुछ नहीं दिखता था। अब लाइव प्रोग्रेस; और इंस्टॉल का नतीजा दर्ज करना ज़रूरी है (INV-B2I-03)।"},
+     body:wash("brand","build","brand","इंस्टॉलेशन चल रहा है","राजेश आपके घर पर हैं")
+       +card("लाइव प्रोग्रेस","checklist",
+          '<div class="chk done">'+msr("check_circle",true)+' नेट बॉक्स लग गया</div>'
+         +'<div class="chk done">'+msr("check_circle",true)+' केबल और पावर हो गया</div>'
+         +'<div class="chk now">'+msr("sync")+' स्पीड टेस्ट चल रहा है…</div>'
+         +'<div class="chk todo">'+msr("radio_button_unchecked")+' नेट का नाम और पासवर्ड</div>')
+       +'<div class="sticky-cta">'+btn("आगे (डेमो)","next","pri")+'</div>'},
+    {id:"connect", top:{t:"यह है आपके नेट का नाम", back:true}, note:{tag:"keep",h:"असली ऐप जैसा",p:"<b>WifiConnectScreen</b> — “‘Wiom_Sharma_5G’ से कनेक्ट करें”।"},
+     body:wash("neutral","wifi","brand","यह है आपके नेट का नाम","Wiom_Sharma_5G")
+       +'<div class="sticky-cta">'+btn("“Wiom_Sharma_5G” से कनेक्ट करें","next","pri")+'</div>'},
+    {id:"connected", top:{t:"कनेक्ट हो गया", back:false}, note:{tag:"keep",h:"असली ऐप जैसा",p:"<b>WifiConnectedScreen</b> — “आपके घर का नेट कनेक्ट हो गया है”।"},
+     body:wash("pos","check_circle","pos","आपके घर का नेट कनेक्ट हो गया है","")
+       +'<div class="sticky-cta">'+btn("आगे बढ़ें","next","pri")+'</div>'},
+    {id:"speed", top:{t:"नेट की स्पीड", back:false}, note:{tag:"new",h:"OS: असली स्पीड टेस्ट",p:"पुराना ‘स्पीड टेस्ट’ सिर्फ़ एक वीडियो था जिसे ग्राहक खुद रेट करता (“वीडियो कैसा चला?”) — कुछ नापता नहीं था। अब असली नाप, जो SQ क्वालिटी-बेसलाइन बनाती है।"},
+     body:wash("pos","speed","pos","नेट की स्पीड बढ़िया है","आपके प्लान की बेसलाइन के अनुसार")
+       +'<div class="speed"><div class="sc"><b>32</b><span>Mbps डाउन</span></div><div class="sc"><b>18</b><span>Mbps अप</span></div></div>'
+       +'<div class="chip chip-pos" style="margin:8px 0 0">'+msr("verified",true)+'व्योम द्वारा सत्यापित</div>'
+       +'<div class="sticky-cta">'+btn("आगे बढ़ें","next","pri")+'</div>'},
+    {id:"password", top:{t:"पासवर्ड सेट करें", back:true}, note:{tag:"keep",h:"असली ऐप जैसा",p:"<b>SetPasswordScreen</b> — “घर के नेट का पासवर्ड सेट करें”। परिवार-सेल्फी की रस्म भी बनी रहती है।"},
+     body:'<div class="flabel">आपका पासवर्ड</div><div class="field focus">'+msr("lock")+'<span class="val">••••••••</span></div><p class="fhint">8 से कम अक्षर नहीं होने चाहिए</p>'
+       +card("परिवार के साथ सेल्फी","groups","<p>नए कनेक्शन के साथ एक फ़ोटो लें — यह पल यादगार बना लें।</p>")
+       +'<div class="sticky-cta">'+btn("नेट का पासवर्ड सेव करें","next","pri")+'</div>'},
+    {id:"congrats", top:{t:"बधाइयाँ", back:false}, note:{tag:"new",h:"असली ऐप + OS",p:"<b>CongratulationsScreen</b> की रस्म वैसी ही — साथ में ‘सत्यापित’ बैज। यहाँ <code>INSTALL_COMPLETED</code> इवेंट निकलता है जो SQ Driver (क्वालिटी मॉनिटरिंग) और रिचार्ज OS शुरू करता है।"},
+     body:wash("pos","celebration","pos","बधाइयाँ 🎉\nआपका इंटरनेट चालू हो गया है","Wiom_Sharma_5G · पासवर्ड इस फ़ोन में सेव है",chip("chip-pos","verified","व्योम द्वारा सत्यापित"))
+       +track(7,"सब हो गया — अब क्वालिटी मॉनिटरिंग शुरू")
+       +'<div class="sticky-cta">'+btn("होम पर जाएं","go","pri","home:home")+'</div>'}
+  ]});
+
+/* ===== FLOW 6 · HOME / ACTIVE (chat home) ===== */
+FLOWS.push({ id:"home", group:"रोज़मर्रा — नेट चालू", nav:"होम (नेट चालू)", eb:"फ़्लो 6 · Home",
+  title:"रोज़मर्रा का होम (चैट)", desc:"लॉगिन किए ग्राहक का होम चैट ही है। ‘नेट चालू है’ + त्वरित काम।",
+  screens:[
+    {id:"home", top:{back:false}, note:{tag:"new",h:"होम = चैट + असली क्वालिटी",p:"लॉगिन किए ग्राहक का होम चैट ही है (असली ऐप)। OS जोड़: ‘नेट चालू’ की जगह असली क्वालिटी-स्टेट; और नेट खराब हो तो रिचार्ज नहीं माँगा जाता (Recovery-first)।"},
+     body:'<div class="stickybar sb-pos">'+msr("check_circle",true)+'नेट चालू है · Wiom_Sharma_5G</div>'
+       +'<div class="chatwin"><div class="bub bot">नमस्ते शर्मा जी 👋 आपका नेट आज बढ़िया चल रहा है। क्या मदद करूँ?</div></div>'
+       +'<div class="suggest"><span class="sg" data-act="go" data-to="recharge:plans">रिचार्ज करें</span><span class="sg">नेट धीमा है</span><span class="sg" data-act="go" data-to="account:manage">मैनेज करें</span></div>'
+       +'<div class="chatbar">'+msr("mic")+'<span class="gp">व्योम से पूछें…</span>'+msr("send")+'</div>'
+       +'<div class="sticky-cta">'+btn("रिचार्ज करें","go","pri","recharge:plans")+btn("मैनेज करें","go","light","account:manage")+'</div>'}
+  ]});
+
+/* ===== FLOW 7 · RECHARGE ===== */
+FLOWS.push({ id:"recharge", group:"रिचार्ज", nav:"रिचार्ज", eb:"फ़्लो 7 · Recharge",
+  title:"रिचार्ज", desc:"प्लान → बिल → तरीका → भुगतान → सफल। (असली ऐप का कंटेंट)",
+  screens:[
+    {id:"plans", top:{back:true}, note:{tag:"new",h:"असली ऐप + OS (कौन सा कनेक्शन)",p:"<b>PlansScreen</b> का असली कंटेंट। OS जोड़: एक से ज़्यादा कनेक्शन होने पर ‘कौन सा कनेक्शन?’ — पुराना ऐप सिर्फ़ पहला कनेक्शन रखता था, जिससे ‘रिचार्ज रिफ्लेक्ट नहीं हुआ’ की शिकायतें आती थीं (CM)।"},
+     body:'<div class="bigtitle">आपके लिए नए रिचार्ज के विकल्प</div>'
+       +card("कौन सा कनेक्शन?","wifi","<p><b>Wiom_Sharma_5G</b> · होम · 3 दिन में खत्म</p>")
+       +'<div class="planrow sel"><div class="pn"><b>30 दिन</b><span>अनलिमिटेड<span class="badge">सबसे लोकप्रिय</span></span></div><div class="pp">₹399</div></div>'
+       +'<div class="planrow"><div class="pn"><b>7 दिन</b><span>अनलिमिटेड</span></div><div class="pp">₹129</div></div>'
+       +'<div class="planrow"><div class="pn"><b>1 दिन</b><span>अनलिमिटेड</span></div><div class="pp">₹25</div></div>'
+       +'<div class="sticky-cta">'+btn("आगे बढ़ें","next","pri")+'</div>'},
+    {id:"bill", top:{t:"बिल का विवरण", back:true}, note:{tag:"keep",h:"असली ऐप जैसा",p:"<b>BillSummaryScreen</b> — कुल देय + कूपन।"},
+     body:'<div class="divider8"></div>'
+       +'<div class="amount"><span class="al">30 दिन का प्लान</span><span class="av">₹399</span></div>'
+       +'<div class="amount"><span class="al">कूपन छूट</span><span class="av" style="color:var(--pos)">−₹0</span></div>'
+       +'<div class="amount total" style="border-top:1px solid var(--stroke);padding-top:16px"><span class="al">कुल देय</span><span class="av">₹399</span></div>'
+       +card("कूपन","local_offer","<p>सारे कूपन देखें</p>")
+       +'<div class="sticky-cta">'+btn("भुगतान करें (₹399)","next","pri")+'</div>'},
+    {id:"method", top:{back:true}, note:{tag:"keep",h:"असली ऐप जैसा",p:"<b>RenewalPaymentMethodScreen</b> — UPI/ऑनलाइन + QR।"},
+     body:'<div class="bigtitle">₹399 के भुगतान का तरीका चुनें</div>'
+       +'<div class="row sel"><div class="lic">'+msr("account_balance_wallet")+'</div><div class="rt"><b>UPI / ऑनलाइन भुगतान</b><span>UPI, क्रेडिट/डेबिट कार्ड...</span></div><div class="radio on"></div></div>'
+       +'<div class="row"><div class="lic">'+msr("qr_code_2")+'</div><div class="rt"><b>UPI/कार्ड नहीं है?</b><span>QR/WhatsApp से</span></div><div class="radio"></div></div>'
+       +'<div class="sticky-cta">'+btn("₹399 भुगतान करें","next","pri")+'</div>'},
+    {id:"processing", top:{t:"धैर्य रखें", back:false}, note:{tag:"keep",h:"बैकएंड पोलिंग",p:"<b>RenewalPaymentProcessingScreen</b> — 5 सेकंड पोलिंग।"},
+     body:'<div class="wash wash-brand"><div class="iconcircle ic-brand"><span class="spin">'+msr("progress_activity")+'</span></div><h3>धैर्य रखें</h3><div class="sub">भुगतान की स्थिति जाँची जा रही है</div></div>'
+       +'<p class="b2" style="text-align:center;color:var(--text-hint)">भुगतान पूरा होने तक यह स्क्रीन बंद न करें।</p>'
+       +'<div class="sticky-cta">'+btn("भुगतान सफल (डेमो)","next","pri")+'</div>'},
+    {id:"success", top:{back:false}, note:{tag:"new",h:"असली ऐप + OS",p:"<b>RenewalPaymentSuccessScreen</b>। OS: गैर-भुगतान को 15-दिन रिज़र्वेशन विंडो माना जाता है, चर्न नहीं; नेट खराब हो तो रिचार्ज नहीं माँगा जाता (Continuity)।"},
+     body:wash("pos","check_circle","pos","भुगतान सफल हुआ!","अमाउंट: ₹399")
+       +card("नेट चालू","wifi","<p><b>30 दिन</b> का रिचार्ज जुड़ गया · Wiom_Sharma_5G</p>")
+       +'<div class="sticky-cta">'+btn("होम पर जाएं","go","pri","home:home")+'</div>'}
+  ]});
+
+/* ===== FLOW 8 · ACCOUNT / MANAGE ===== */
+FLOWS.push({ id:"account", group:"अकाउंट", nav:"मैनेज / अकाउंट", eb:"फ़्लो 8 · Account",
+  title:"मैनेज / अकाउंट", desc:"पहचान + कनेक्शन स्विचर → नाम/पासवर्ड/नंबर बदलें → भुगतान इतिहास।",
+  screens:[
+    {id:"manage", top:{t:"मैनेज करें", back:true}, note:{tag:"new",h:"असली ऐप + OS (कनेक्शन स्विचर)",p:"<b>ManageScreen</b> का असली कंटेंट। OS जोड़: सभी कनेक्शन दिखते और स्विच होते हैं (पुराना ऐप सिर्फ़ पहला रखता था), और व्यक्ति-स्तरीय मेमोरी/देनदारी (CM)।"},
+     body:'<div class="divider8"></div>'
+       +card("अकाउंट","person","<p><b>Rohit Sharma</b><br>रजिस्टर्ड फ़ोन नं. +91 98••• ••210</p>")
+       +card("आपके 2 कनेक्शन","wifi",'<div class="planrow sel" style="margin:0 0 8px"><div class="pn"><b>Wiom_Sharma_5G</b><span>होम · चालू</span></div>'+msr("check_circle",true)+'</div><div class="planrow" style="margin:0"><div class="pn"><b>Wiom_Shop_2G</b><span>दुकान · 5 दिन में खत्म</span></div></div>')
+       +'<div class="row" data-act="go" data-to="account:changessid"><div class="lic">'+msr("wifi")+'</div><div class="rt"><b>नेट का नाम</b></div>'+msr("chevron_right")+'</div>'
+       +'<div class="row" data-act="go" data-to="account:changepwd"><div class="lic">'+msr("lock")+'</div><div class="rt"><b>नेट पासवर्ड</b></div>'+msr("chevron_right")+'</div>'
+       +'<div class="row" data-act="go" data-to="account:changephone"><div class="lic">'+msr("phone_iphone")+'</div><div class="rt"><b>फ़ोन नंबर बदलें</b></div>'+msr("chevron_right")+'</div>'
+       +'<div class="row" data-act="go" data-to="account:history"><div class="lic">'+msr("receipt_long")+'</div><div class="rt"><b>भुगतान की जानकारी</b></div>'+msr("chevron_right")+'</div>'
+       +'<div class="row" data-act="go" data-to="exit:method"><div class="lic">'+msr("inventory_2")+'</div><div class="rt"><b>नेट-बॉक्स वापस करें</b></div>'+msr("chevron_right")+'</div>'
+       +'<div class="row"><div class="lic">'+msr("logout")+'</div><div class="rt"><b>लॉग आउट</b></div>'+msr("chevron_right")+'</div>'},
+    {id:"changessid", top:{back:true}, note:{tag:"keep",h:"असली ऐप जैसा",p:"<b>ChangeSsidScreen</b> — नाम बदलें।"},
+     body:'<div class="bigtitle">घर के नेट का एक अच्छा-सा नाम रखें</div><p class="fhint">ये नाम आपके घर के नेट को पहचान देगा।</p>'
+       +'<p class="b3" style="color:var(--text-sec);margin:0 2px 8px">इनमें से कोई एक नाम चुन सकते हैं :</p>'
+       +'<div class="row sel"><div class="rt"><b>Wiom_Sharma_5G</b></div><div class="radio on"></div></div>'
+       +'<div class="field">'+msr("edit")+'<span class="ph">या अपनी पसंद का नाम लिखें</span></div>'
+       +'<div class="sticky-cta">'+btn("नाम सेव करें","next","pri")+'</div>'},
+    {id:"ssidsuccess", top:{back:false}, note:{tag:"keep",h:"असली ऐप जैसा",p:"<b>SsidChangedSuccessScreen</b> — नाम सेव, परिवार के साथ शेयर।"},
+     body:wash("pos","check_circle","pos","नाम सेव हो गया है\nपरिवार के साथ नेट शेयर करें","")
+       +'<div class="sticky-cta">'+btn("WhatsApp पर शेयर करें","none","sec")+btn("ठीक है","go","pri","account:manage")+'</div>'},
+    {id:"changepwd", top:{back:true}, note:{tag:"keep",h:"असली ऐप जैसा",p:"<b>ChangePasswordScreen</b>।"},
+     body:'<div class="bigtitle">घर के नेट का पासवर्ड सेट करें</div>'
+       +'<div class="flabel">आपका पासवर्ड</div><div class="field focus">'+msr("lock")+'<span class="val">••••••••</span></div><p class="fhint">8 से कम अक्षर नहीं होने चाहिए</p>'
+       +'<div class="sticky-cta">'+btn("नेट का पासवर्ड सेव करें","go","pri","account:manage")+'</div>'},
+    {id:"changephone", top:{back:true}, note:{tag:"new",h:"असली ऐप + OS",p:"<b>ChangePhoneNumberScreen</b>। OS: नंबर बदलने पर कनेक्शन उसी <b>व्यक्ति</b> के साथ रहता है, इतिहास सुरक्षित (CM) — नई पहचान नहीं बनती।"},
+     body:'<div class="bigtitle">अपना नया फ़ोन नंबर दें</div>'
+       +'<div class="field focus">'+msr("call")+'<span class="val">+91 90••• ••345</span></div>'
+       +card("ध्यान दें","info","<p>आपका अकाउंट अब इस नंबर से चलेगा। पहले से रजिस्टर्ड नंबर ब्लॉक रहते हैं।</p>")
+       +'<div class="sticky-cta">'+btn("नंबर बदलें","next","pri")+'</div>'},
+    {id:"phoneotp", top:{back:true}, note:{tag:"keep",h:"असली ऐप जैसा",p:"<b>ChangePhoneOtpScreen</b>।"},
+     body:'<div class="bigtitle">OTP डालें</div><p class="fhint">नंबर बदलने के लिए +91 90••• ••345 पर भेजा गया OTP डालें</p>'
+       +'<div class="otp"><div class="o f">5</div><div class="o f">1</div><div class="o f">7</div><div class="o">_</div></div>'
+       +'<div class="sticky-cta">'+btn("वेरीफाई करें","next","pri")+'</div>'},
+    {id:"phonedone", top:{back:false}, note:{tag:"new",h:"OS: पहचान सुरक्षित",p:"नंबर बदला, पर वही व्यक्ति-पहचान — कनेक्शन, इतिहास और देनदारियाँ साथ चलती हैं (CM)।"},
+     body:wash("pos","check_circle","pos","आपके अकाउंट का नंबर\nबदल दिया गया है","आपका इतिहास और कनेक्शन सुरक्षित हैं")
+       +'<div class="sticky-cta">'+btn("ठीक है","go","pri","account:manage")+'</div>'},
+    {id:"history", top:{t:"भुगतान की जानकारी", back:true}, note:{tag:"new",h:"असली ऐप + OS",p:"<b>PaymentHistoryScreen</b>। OS: इतिहास व्यक्ति-स्तर पर — एग्ज़िट/री-एंट्री के बाद भी सुरक्षित, सभी कनेक्शन का एक साथ (CM)।"},
+     body:'<div class="divider8"></div>'
+       +'<div class="card"><div class="card-h">'+msr("check_circle")+'भुगतान पूरा हुआ</div><p><b>₹399 · 30 दिन</b><br>रिचार्ज तिथि: 1 जून 2026</p></div>'
+       +'<div class="card"><div class="card-h">'+msr("check_circle")+'भुगतान पूरा हुआ</div><p><b>₹129 · 7 दिन</b><br>रिचार्ज तिथि: 24 मई 2026</p></div>'
+       +'<div class="card"><div class="card-h">'+msr("check_circle")+'भुगतान पूरा हुआ</div><p><b>₹399 · 30 दिन</b><br>रिचार्ज तिथि: 1 मई 2026</p></div>'}
+  ]});
+
+/* ===== FLOW 9 · NET-BOX RETURN (Exit) ===== */
+FLOWS.push({ id:"exit", group:"नेट-बॉक्स वापसी", nav:"नेट-बॉक्स वापसी", eb:"फ़्लो 9 · Exit",
+  title:"नेट-बॉक्स वापसी और रिफंड", desc:"तरीका → UPI → पिकअप विवरण → रिफंड। (असली ऐप का कंटेंट)",
+  screens:[
+    {id:"method", top:{back:true}, note:{tag:"new",h:"असली ऐप + OS",p:"<b>RouterRecoveryScreen</b> — वापसी का तरीका। OS: रिफंड एक ट्रैक की गई देनदारी बनती है जो व्यक्ति के साथ चलती है; एग्ज़िट पलटने योग्य (Exit/CM)।"},
+     body:'<div class="bigtitle">नेट-बॉक्स वापस करने का\nतरीका चुनें</div>'
+       +'<div class="row"><div class="lic">'+msr("storefront")+'</div><div class="rt"><b>खुद से जमा करें</b><span>पास के व्योम केयर सेंटर पर · पूरी सिक्योरिटी वापस</span></div><div class="radio"></div></div>'
+       +'<div class="row sel"><div class="lic">'+msr("local_shipping")+'</div><div class="rt"><b>घर से पिकअप करवाएं</b><span>नेट-बॉक्स वापस होते ही रिफंड मिलेगा</span></div><div class="radio on"></div></div>'
+       +'<div class="sticky-cta">'+btn("पिकअप के लिए UPI ID दें","next","pri")+'</div>'},
+    {id:"upi", top:{back:true}, note:{tag:"keep",h:"असली ऐप जैसा",p:"<b>RouterRecoveryUpiScreen</b> — रिफंड के लिए UPI ID।"},
+     body:'<div class="bigtitle">अपना UPI ID यहाँ डालें</div>'
+       +'<div class="field focus">'+msr("account_balance")+'<span class="val">sharma@okhdfc</span></div><p class="fhint">उदाहरण: username@bank</p>'
+       +'<div class="chip chip-pos" style="margin:2px 0 0">'+msr("check_circle")+'वेरीफाई हो गया है</div>'
+       +'<div class="sticky-cta">'+btn("UPI ID सेव करें","next","pri")+'</div>'},
+    {id:"summary", top:{t:"पिकअप विवरण", back:true}, note:{tag:"keep",h:"असली ऐप जैसा",p:"<b>RouterPickupSummaryScreen</b> — रिफंड का हिसाब।"},
+     body:'<div class="divider8"></div>'
+       +'<p class="b2m" style="margin:0 2px 14px;color:var(--text-sec)">घर से नेट-बॉक्स पिक करने व्योम एक्सपर्ट आपके घर आएंगे</p>'
+       +'<div class="amount"><span class="al">नेट-बॉक्स सिक्योरिटी</span><span class="av">₹500</span></div>'
+       +'<div class="amount"><span class="al">घर से पिक करने का शुल्क</span><span class="av">−₹50</span></div>'
+       +'<div class="amount total" style="border-top:1px solid var(--stroke);padding-top:16px"><span class="al">आपका रिफंड</span><span class="av">₹450</span></div>'
+       +'<p class="b3" style="color:var(--pos);margin:8px 2px">नेट-बॉक्स वापस होते ही रिफंड मिलेगा</p>'
+       +'<div class="sticky-cta">'+btn("पिकअप कन्फर्म करें","next","pri")+'</div>'},
+    {id:"done", top:{back:false}, note:{tag:"new",h:"OS: ट्रैक की गई रिफंड + पलटने योग्य एग्ज़िट",p:"पुराने ऐप में रिफंड ‘ऑर्डर’ बनकर अपारदर्शी हो जाता था (524 ऑर्डर पैसे रोककर अटके)। OS: रिफंड व्यक्ति-लेजर पर ट्रैक होता है, और दोबारा जुड़ना आसान — इतिहास सुरक्षित (Exit/CM)।"},
+     body:wash("pos","inventory_2","pos","पिकअप तय हो गया","व्योम एक्सपर्ट नेट-बॉक्स लेने आएँगे")
+       +card("₹450 रिफंड","account_balance_wallet","<p><b>शुरू</b> · नेट-बॉक्स वापस होते ही 3–5 दिन में आपके UPI पर</p>")
+       +card("दरवाज़ा खुला है","door_front","<p>आपका पता और जानकारी सुरक्षित है — दोबारा जुड़ना एक मिनट में।</p>")
+       +'<div class="sticky-cta">'+btn("होम पर जाएं","go","pri","home:home")+'</div>'}
+  ]});
+
+/*MORE*/
+
+/* ============ ENGINE ============ */
+var REG={}, ORDER=[];
+FLOWS.forEach(function(f){ f.screens.forEach(function(s,i){ REG[f.id+"/"+s.id]={f:f,s:s,i:i}; }); ORDER.push(f.id); });
+var cur={f:null,i:0}, hist=[], noteOpen=false;
+
+function curKey(){return cur.f.id+"/"+cur.f.screens[cur.i].id;}
+function topbarHTML(s){
+  var back = s.top.back ? '<div class="bk" data-act="back">'+msr("arrow_back")+'</div>' : '<div class="bk hide">'+msr("arrow_back")+'</div>';
+  var tt = s.top.t ? '<div class="tt">'+s.top.t+(s.top.sub?'<s>'+s.top.sub+'</s>':"")+'</div>' : '';
+  var right = '<div class="tbic" title="सहायता">'+msr("headset_mic")+'</div><div class="tbic lang" title="भाषा">हिं</div>';
+  return back+tt+'<div class="sp"></div>'+right;
+}
+function render(){
+  var s=cur.f.screens[cur.i];
+  document.getElementById("topbar").innerHTML=topbarHTML(s);
+  // split scrollable body from the fixed bottom CTA (the <div class="sticky-cta"> block)
+  var html=s.body, ix=html.indexOf('<div class="sticky-cta">');
+  var b=document.getElementById("screen"); b.innerHTML=(ix>=0?html.slice(0,ix):html); b.scrollTop=0;
+  document.getElementById("footer").innerHTML=(ix>=0?html.slice(ix):"");
+  document.getElementById("prog").textContent=(cur.i+1)+" / "+cur.f.screens.length;
+  document.getElementById("cbBack").disabled = hist.length===0;
+  // flow head + sidebar active
+  document.getElementById("flowhead").innerHTML='<div class="eb">'+cur.f.eb+'</div><h2>'+cur.f.title+'</h2><p>'+cur.f.desc+'</p>';
+  document.querySelectorAll(".navbtn").forEach(function(n){n.classList.toggle("active",n.getAttribute("data-flow")===cur.f.id);});
+  // note
+  var n=document.getElementById("note");
+  if(s.note){ n.innerHTML='<div class="nh">'+msr("auto_awesome")+'इस स्क्रीन के बारे में</div><span class="tag '+s.note.tag+'">'+(s.note.tag==="new"?"नया":s.note.tag==="keep"?"असली ऐप":"OS")+'</span><p><b>'+s.note.h+'</b> — '+s.note.p+'</p>'; document.getElementById("cbNote").style.visibility="visible"; }
+  else { n.innerHTML=""; document.getElementById("cbNote").style.visibility="hidden"; }
+  n.classList.toggle("open", noteOpen && !!s.note);
+  try{history.replaceState(null,"","#"+curKey());}catch(e){}
+}
+function goKey(key){ key=(key||"").replace(":","/"); if(!REG[key])return; hist.push(curKey()); var r=REG[key]; cur={f:r.f,i:r.i}; render(); }
+function nextScreen(){
+  if(cur.i < cur.f.screens.length-1){ hist.push(curKey()); cur.i++; render(); return; }
+  var oi=ORDER.indexOf(cur.f.id); if(oi<ORDER.length-1){ var nf=FLOWS[oi+1]; hist.push(curKey()); cur={f:nf,i:0}; render(); }
+}
+function back(){ if(!hist.length)return; var k=hist.pop(); var r=REG[k]; cur={f:r.f,i:r.i}; render(); }
+function startFlow(fid){ var f=FLOWS.filter(function(x){return x.id===fid;})[0]; if(!f)return; hist=[]; cur={f:f,i:0}; render(); }
+
+document.querySelector(".scr").addEventListener("click",function(e){
+  var el=e.target.closest("[data-act]"); if(!el)return;
+  var a=el.getAttribute("data-act");
+  if(a==="next") nextScreen();
+  else if(a==="back") back();
+  else if(a==="go") goKey(el.getAttribute("data-to"));
+});
+document.getElementById("cbBack").onclick=back;
+document.getElementById("cbRestart").onclick=function(){ startFlow(cur.f.id); };
+document.getElementById("cbNote").onclick=function(){ noteOpen=!noteOpen; document.getElementById("note").classList.toggle("open", noteOpen && !!cur.f.screens[cur.i].note); };
+
+function sidebar(){
+  var groups=[],seen={};
+  FLOWS.forEach(function(f){ if(!seen[f.group]){seen[f.group]=[];groups.push(f.group);} seen[f.group].push(f); });
+  var h='<div class="brand"><div class="brand-logo">W</div><div><div class="brand-name">व्योम · इंटरैक्टिव</div><div class="brand-sub">सभी सफ़र · हिंदी</div></div></div>';
+  groups.forEach(function(g){
+    h+='<div class="nav-lbl">'+g+'</div>';
+    seen[g].forEach(function(f,i){ h+='<button class="navbtn" data-flow="'+f.id+'" onclick="startFlow(\''+f.id+'\')">'+msr("chevron_left")+' '+f.nav+'<span class="n">'+(i+1)+'</span></button>'; });
+  });
+  document.getElementById("sidebar").innerHTML=h;
+}
+sidebar();
+var hash=(location.hash||"").replace("#",""); if(hash&&REG[hash]){ cur={f:REG[hash].f,i:REG[hash].i}; } else { cur={f:FLOWS[0],i:0}; }
+render();
+</script>
+</body>
+</html>
