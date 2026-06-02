@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Wiom — Customer Flows (Interactive)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+<style>
+  /* ===== screen UI tokens (from reference) ===== */
+  :root{
+    --bg:#FAF9FC; --bg-subtle:#F1EDF7; --bg-muted:#E8E4F0; --bg-card:#FFFFFF;
+    --text:#161021; --text-subtle:#5C5570; --text-disabled:#A7A1B2;
+    --brand:#D9008D; --brand-subtle:#FFE5F6; --brand-bold:#443152;
+    --selected-bg:#FFE5F6; --stroke:#E8E4F0; --stroke-strong:#D7D3E0;
+    --positive:#008043; --positive-subtle:#E1FAED;
+    --warning:#E2B203; --warning-subtle:#FFE9A1;
+    --info:#6D17CE; --info-subtle:#F1E5FF;
+    --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:24px; --r-full:9999px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Noto Sans Devanagari','Noto Sans',sans-serif;background:#ECE8F2;color:var(--text);-webkit-font-smoothing:antialiased}
+
+  .app{display:flex;min-height:100vh}
+  .side{width:248px;flex:0 0 248px;background:#fff;border-right:1px solid var(--stroke);position:sticky;top:0;height:100vh;overflow-y:auto;padding:18px 12px 40px}
+  .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px;border-bottom:1px solid var(--stroke);margin-bottom:8px}
+  .blogo{width:34px;height:34px;border-radius:9px;background:var(--brand);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:17px}
+  .bname{font-size:14px;font-weight:700}.bsub{font-size:10.5px;color:var(--text-disabled);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+  .navlbl{font-size:10.5px;font-weight:700;color:var(--text-disabled);text-transform:uppercase;letter-spacing:.05em;padding:14px 10px 6px}
+  .navbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:right;padding:10px 11px;border:none;background:transparent;border-radius:10px;font-family:inherit;font-size:13px;font-weight:600;color:var(--text-subtle);cursor:pointer;margin-bottom:2px}
+  .navbtn:hover{background:var(--bg-subtle)}
+  .navbtn.active{background:var(--brand-subtle);color:var(--brand)}
+  .navbtn .material-icons{font-size:19px}
+  .navbtn .n{margin-right:auto;font-size:10px;font-weight:700;color:var(--text-disabled)}
+
+  .stage{flex:1;display:flex;flex-direction:column;align-items:center;padding:34px 20px 60px}
+  .fh{text-align:center;margin-bottom:18px}
+  .fh .eb{display:inline-block;font-size:11px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.07em;background:var(--brand-subtle);padding:5px 12px;border-radius:var(--r-full);margin-bottom:8px}
+  .fh h2{font-size:21px;font-weight:700}
+
+  /* ===== PHONE + SCREEN UI (reference) ===== */
+  .phone{width:340px;height:716px;background:var(--bg);border-radius:36px;box-shadow:0 18px 50px rgba(22,16,33,.22);position:relative;overflow:hidden;display:flex;flex-direction:column;border:9px solid #11131a}
+  .phone.new-screen{box-shadow:0 0 0 3px #D9008D,0 18px 50px rgba(22,16,33,.3)}
+  .phone.imp-screen{box-shadow:0 0 0 3px #E2B203,0 18px 50px rgba(22,16,33,.3)}
+  .flag{position:absolute;top:0;right:0;font-size:9px;font-weight:700;letter-spacing:.04em;padding:5px 11px;border-bottom-left-radius:12px;z-index:5;text-transform:uppercase}
+  .flag.new{background:#D9008D;color:#fff}.flag.imp{background:#E2B203;color:#372902}
+  .statusbar{height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:12px;font-weight:600;color:var(--text);flex:0 0 auto}
+  .statusbar .right{display:flex;gap:5px;align-items:center}.statusbar .material-icons{font-size:14px}
+  .topbar{display:flex;align-items:center;gap:10px;padding:4px 16px 10px;flex:0 0 auto}
+  .icon-btn{width:36px;height:36px;border-radius:var(--r-full);display:flex;align-items:center;justify-content:center;background:transparent;border:none;color:var(--text);flex:0 0 auto;cursor:pointer}
+  .icon-btn:hover{background:var(--bg-muted)}
+  .icon-btn .material-icons{font-size:22px}
+  .topttl{font-size:15px;font-weight:600;color:var(--text)}
+  .body{flex:1;overflow-y:auto;padding:6px 18px 12px;display:flex;flex-direction:column}
+  .body::-webkit-scrollbar{width:0}
+  .body.center{justify-content:center;text-align:center}
+  .footer{flex:0 0 auto;padding:12px 18px 16px;background:var(--bg);border-top:1px solid var(--stroke)}
+  .footer:empty{display:none}
+
+  h1.s{font-size:21px;font-weight:700;line-height:1.32;color:var(--text);letter-spacing:-.01em}
+  .support{font-size:13.5px;line-height:1.5;color:var(--text-subtle);margin-top:8px}
+  .eyebrow{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--brand);margin-bottom:8px}
+  .eyebrow .material-icons{font-size:15px}
+  .cta{width:100%;height:52px;border:none;border-radius:var(--r-lg);background:var(--brand);color:#fff;font-family:inherit;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}
+  .cta:active{transform:scale(.99)}
+  .cta .material-icons{font-size:19px}
+  .cta.sec{background:transparent;color:var(--brand);border:1.5px solid var(--brand);margin-top:8px;height:48px;font-size:14px}
+  .cta.ghost{background:transparent;color:var(--text-subtle);border:none;height:42px;font-size:13px;margin-top:4px}
+  .home-indicator{width:120px;height:5px;border-radius:var(--r-full);background:#11131a;opacity:.85;margin:10px auto 0}
+
+  .card{background:var(--bg-card);border:1.5px solid var(--stroke-strong);border-radius:var(--r-lg);padding:14px}
+  .row{display:flex;justify-content:space-between;align-items:center;font-size:13.5px}
+  .row+.row{margin-top:11px}
+  .row .lbl{color:var(--text-subtle)}.row .val{font-weight:600;color:var(--text)}
+  .divider{height:1px;background:var(--stroke);margin:12px 0}
+  .opt{display:flex;align-items:center;gap:11px;padding:13px;background:var(--bg-card);border:1.5px solid var(--stroke-strong);border-radius:var(--r-md);cursor:pointer}
+  .opt.sel{border-color:var(--brand);background:var(--selected-bg);box-shadow:0 0 0 1px var(--brand)}
+  .opt-radio{width:20px;height:20px;border-radius:var(--r-full);border:2px solid var(--stroke-strong);flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+  .opt.sel .opt-radio{border-color:var(--brand)}.opt.sel .opt-radio::after{content:'';width:10px;height:10px;border-radius:var(--r-full);background:var(--brand)}
+  .opt-icon{width:38px;height:38px;border-radius:var(--r-md);background:var(--bg-subtle);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .opt.sel .opt-icon{background:#fff}.opt-icon .material-icons{font-size:20px;color:var(--brand-bold)}
+  .opt-title{font-size:14px;font-weight:600;color:var(--text)}.opt-sub{font-size:11.5px;color:var(--text-subtle);margin-top:2px;line-height:1.4}
+  .input{width:100%;height:50px;border:1.5px solid var(--stroke-strong);border-radius:var(--r-md);background:#fff;padding:0 15px;font-family:inherit;font-size:15px;color:var(--text);margin-top:6px;display:flex;align-items:center}
+  .input::placeholder{color:var(--text-disabled)}
+  .flabel{font-size:12.5px;font-weight:600;color:var(--text)}
+  .trust{display:flex;align-items:flex-start;gap:8px;background:var(--positive-subtle);border-radius:var(--r-md);padding:11px 12px;margin-top:14px}
+  .trust .material-icons{font-size:18px;color:var(--positive);flex:0 0 auto;margin-top:1px}
+  .trust p{font-size:11.5px;line-height:1.45;color:#0a5c33}
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:var(--r-full)}
+  .pill.green{background:var(--positive-subtle);color:var(--positive)}
+  .pill.warn{background:var(--warning-subtle);color:#5c4a00}
+  .center{text-align:center}
+  .ring{width:110px;height:110px;border-radius:50%;border:6px solid var(--bg-muted);border-top-color:var(--brand);margin:26px auto 22px;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .success-circle{width:96px;height:96px;border-radius:50%;background:var(--positive-subtle);display:flex;align-items:center;justify-content:center;margin:24px auto 16px}
+  .success-circle .material-icons{font-size:52px;color:var(--positive)}
+  .step3{display:flex;gap:12px;align-items:flex-start;margin-top:4px}
+  .otp-row{display:flex;gap:9px;margin-top:18px}
+  .otp-box{flex:1;height:56px;border:1.5px solid var(--stroke-strong);border-radius:var(--r-md);background:#fff;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:700;color:var(--text)}
+  .otp-box.filled{border-color:var(--brand);color:var(--brand)}
+  .slot-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+  .slot{border:1.5px solid var(--stroke-strong);border-radius:var(--r-md);padding:12px;text-align:center;background:#fff;cursor:pointer}
+  .slot.sel{border-color:var(--brand);background:var(--selected-bg);box-shadow:0 0 0 1px var(--brand)}
+  .slot .d{font-size:12.5px;font-weight:600;color:var(--text)}.slot .t{font-size:11px;color:var(--text-subtle);margin-top:3px}
+  .daypick{display:flex;gap:8px;margin-top:14px;overflow-x:auto}
+  .day{flex:0 0 auto;width:56px;border:1.5px solid var(--stroke-strong);border-radius:var(--r-md);padding:10px 0;text-align:center;background:#fff;cursor:pointer}
+  .day.sel{border-color:var(--brand);background:var(--brand);color:#fff}
+  .day .dn{font-size:10.5px;opacity:.8}.day .dd{font-size:16px;font-weight:700;margin-top:2px}
+  .gauge{width:156px;height:156px;border-radius:50%;margin:18px auto 8px;background:conic-gradient(var(--positive) 0% 72%,var(--bg-muted) 72% 100%);display:flex;align-items:center;justify-content:center}
+  .gauge-inner{width:124px;height:124px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .gauge-num{font-size:34px;font-weight:700;color:var(--text);line-height:1}.gauge-unit{font-size:12px;color:var(--text-subtle);margin-top:3px}
+  .conn{display:flex;align-items:center;gap:11px;padding:13px;background:#fff;border:1.5px solid var(--stroke-strong);border-radius:var(--r-md);cursor:pointer}
+  .conn.sel{border-color:var(--brand);background:var(--selected-bg);box-shadow:0 0 0 1px var(--brand)}
+  .conn-icon{width:38px;height:38px;border-radius:var(--r-md);background:var(--bg-subtle);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .conn.sel .conn-icon{background:#fff}.conn-icon .material-icons{font-size:20px;color:var(--brand-bold)}
+  .conn-name{font-size:14px;font-weight:600;color:var(--text)}.conn-sub{font-size:11.5px;color:var(--text-subtle);margin-top:2px}
+  .listrow{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid var(--stroke);cursor:pointer}
+  .listrow .li{width:40px;height:40px;border-radius:var(--r-md);background:var(--bg-subtle);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .listrow .li .material-icons{font-size:21px;color:var(--brand-bold)}
+  .listrow .lt{flex:1;font-size:14.5px;font-weight:600;color:var(--text)}
+  .listrow .chev{color:var(--text-disabled)}
+
+  /* chat (reference) */
+  .chat-sticky{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--stroke)}
+  .chat-sticky .dotpulse{width:9px;height:9px;border-radius:50%;background:var(--brand);flex:0 0 auto}
+  .chat-sticky .cs-t{font-size:11px;color:var(--text-subtle);font-weight:600}.chat-sticky .cs-v{font-size:13px;font-weight:700;color:var(--text)}
+  .chat-sticky.live .dotpulse{background:var(--positive)}
+  .chat-body{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:11px;background:var(--bg-subtle)}
+  .chat-body::-webkit-scrollbar{width:0}
+  .day-sep{align-self:center;font-size:10.5px;font-weight:600;color:var(--text-subtle);background:var(--bg-muted);padding:3px 12px;border-radius:var(--r-full)}
+  .bubble{max-width:86%;padding:11px 13px;border-radius:16px;font-size:13px;line-height:1.5;position:relative}
+  .bubble .time{font-size:9.5px;color:var(--text-disabled);margin-top:5px;display:block}
+  .bot{align-self:flex-start;background:#fff;border:1px solid var(--stroke);border-bottom-left-radius:5px;color:var(--text)}
+  .me{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:5px}.me .time{color:rgba(255,255,255,.7)}
+  .bot.new-msg{border:1.5px solid var(--brand);box-shadow:0 0 0 3px var(--brand-subtle)}.bot.imp-msg{border:1.5px solid var(--warning)}
+  .b-title{font-weight:700;font-size:13.5px;margin-bottom:3px;display:flex;align-items:center;gap:6px}.b-title .material-icons{font-size:17px;color:var(--brand)}
+  .imp-msg .b-title .material-icons{color:#9a7a00}
+  .msg-card{background:var(--bg-subtle);border-radius:var(--r-md);padding:10px;margin-top:9px}.msg-card .row{font-size:12px}.msg-card .row+.row{margin-top:7px}
+  .chat-cta{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;height:44px;border-radius:var(--r-md);background:var(--brand);color:#fff;font-size:13.5px;font-weight:600;border:none;cursor:pointer}
+  .chat-cta .material-icons{font-size:17px}.chat-cta.sec{background:#fff;color:var(--brand);border:1.5px solid var(--brand)}
+  .chat-tech{display:flex;align-items:center;gap:10px;background:var(--bg-subtle);border-radius:var(--r-md);padding:10px;margin-top:9px}
+  .chat-tech .tp{width:42px;height:42px;border-radius:50%;background:#A5E5C6;color:#08502e;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex:0 0 auto}
+  .chat-tech .tn{font-size:13.5px;font-weight:700;color:var(--text)}.chat-tech .tm{font-size:11px;color:var(--text-subtle);display:flex;align-items:center;gap:4px;margin-top:1px}.chat-tech .tm .material-icons{font-size:13px;color:var(--warning)}
+  .chat-tech .cb{width:40px;height:40px;border-radius:50%;background:var(--positive);display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-left:auto}.chat-tech .cb .material-icons{color:#fff;font-size:19px}
+  .chat-input{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:10px 14px;background:#fff;border-top:1px solid var(--stroke)}
+  .chat-input .box{flex:1;height:44px;border:1.5px solid var(--stroke-strong);border-radius:var(--r-full);background:var(--bg);padding:0 16px;display:flex;align-items:center;font-size:13px;color:var(--text-disabled)}
+  .chat-input .send{width:44px;height:44px;border-radius:50%;background:var(--brand);display:flex;align-items:center;justify-content:center;flex:0 0 auto}.chat-input .send .material-icons{color:#fff;font-size:21px}
+  .chat-mini-map{height:120px;border-radius:var(--r-md);background:linear-gradient(135deg,#E8E4F0 0%,#F1EDF7 60%,#FFE5F6 100%);position:relative;overflow:hidden;margin-top:9px}
+  .chat-mini-map .route{position:absolute;left:18%;top:70%;width:62%;height:2px;background:repeating-linear-gradient(90deg,var(--brand) 0 7px,transparent 7px 13px)}
+  .chat-mini-map .pa{position:absolute;left:14%;top:60%;color:var(--brand);font-size:24px}
+  .chat-mini-map .pb{position:absolute;right:12%;top:22%;color:var(--positive);font-size:28px}
+
+  /* controls */
+  .controls{display:flex;align-items:center;gap:10px;margin-top:18px;background:#fff;border:1px solid var(--stroke);border-radius:var(--r-full);padding:8px 10px;box-shadow:0 2px 10px rgba(22,16,33,.06)}
+  .cbtn{display:flex;align-items:center;gap:6px;border:none;background:transparent;font-family:inherit;font-size:13px;font-weight:600;color:var(--text-subtle);cursor:pointer;padding:8px 13px;border-radius:var(--r-full)}
+  .cbtn:hover{background:var(--bg-subtle);color:var(--text)}.cbtn[disabled]{opacity:.35;cursor:default}.cbtn .material-icons{font-size:18px}
+  .prog{font-size:12.5px;color:var(--text-disabled);font-weight:600;min-width:60px;text-align:center}
+  .hintbar{font-size:12.5px;color:var(--text-subtle);margin-top:12px;display:flex;align-items:center;gap:7px}
+  .hintbar .material-icons{font-size:16px;color:var(--brand)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="stage">
+    <div class="fh" id="fh"></div>
+    <div class="phone" id="phone"></div>
+    <div class="controls">
+      <button class="cbtn" id="back"><span class="material-icons">chevron_left</span> पीछे</button>
+      <span class="prog" id="prog"></span>
+      <button class="cbtn" id="restart"><span class="material-icons">replay</span> शुरू से</button>
+    </div>
+    <div class="hintbar"><span class="material-icons">touch_app</span> बटन दबाकर अगली स्क्रीन पर जाएँ — असली ऐप की तरह</div>
+  </div>
+</div>
+<script>
+function mi(n){return '<span class="material-icons">'+n+'</span>';}
+function sbar(t){return '<div class="statusbar"><span>'+(t||'9:41')+'</span><span class="right">'+mi('signal_cellular_alt')+mi('wifi')+mi('battery_full')+'</span></div>';}
+function csticky(state,mode){var dot=mode==='warn'?'<span class="dotpulse" style="background:var(--warning)"></span>':'<span class="dotpulse"></span>';return '<div class="chat-sticky'+(mode==='live'?' live':'')+'">'+dot+'<div><div class="cs-t">घर का नेट · Rohit</div><div class="cs-v">'+state+'</div></div></div>';}
+function cinput(){return '<div class="chat-input"><div class="box">कुछ पूछना है? यहाँ लिखें…</div><div class="send">'+mi('send')+'</div></div>';}
+function tbar(back,title,support){return '<div class="topbar">'+(back?'<button class="icon-btn" data-act="back">'+mi('arrow_back')+'</button>':'<div style="width:36px"></div>')+(title?'<div class="topttl">'+title+'</div>':'')+'<div style="flex:1"></div>'+(support?'<button class="icon-btn">'+mi('support_agent')+'</button>':'')+'</div>';}
+function foot(html){return '<div class="footer">'+html+'<div class="home-indicator"></div></div>';}
+
+var FLOWS=[];
+
+/* ===== BOOKING ===== */
+FLOWS.push({ id:"booking", group:"नेट लगवाना", nav:"बुकिंग", icon:"how_to_reg", eb:"बुकिंग फ़्लो", title:"बुकिंग",
+  screens:[
+    {id:"b1", html:sbar()+tbar(false,"",true)
+      +'<div class="body center" style="justify-content:center">'
+      +'<span class="material-icons" style="font-size:76px;color:var(--brand)">wifi</span>'
+      +'<h1 class="s center" style="margin-top:14px">रिचार्ज वाला घर का नेट</h1>'
+      +'<p class="support center">जब चाहिए तब रिचार्ज · कोई बंधन नहीं · पूरा परिवार चलाए</p></div>'
+      +foot('<button class="cta" data-act="next">मेरे इलाके में चेक करें</button><button class="cta ghost">पहले से व्योम है? लॉगिन</button>')},
+    {id:"b2", html:sbar()+tbar(true,"",false)
+      +'<div class="body center" style="justify-content:center">'
+      +'<div class="success-circle">'+mi("check_circle")+'</div>'
+      +'<h1 class="s center">यहाँ घर का नेट लग सकता है</h1>'
+      +'<p class="support center">बढ़िया! आपके पते पर सेटअप संभव है।</p>'
+      +'<div style="margin-top:14px"><span class="pill green">'+mi("bolt")+'3–5 दिन में सेटअप</span></div></div>'
+      +foot('<button class="cta" data-act="next">यह कैसे चलता है?</button>')},
+    {id:"b3", html:sbar()+tbar(true,"कैसे चलता है",false)
+      +'<div class="body"><h1 class="s">रिचार्ज वाला नेट<br>ऐसे चलता है</h1>'
+      +'<div style="display:flex;flex-direction:column;gap:16px;margin-top:20px">'
+      +'<div class="step3"><div class="opt-icon">'+mi("router")+'</div><div><div class="opt-title">आपके घर नेट-बॉक्स लगता है</div><div class="opt-sub">एक बार सेटअप, फिर आपका</div></div></div>'
+      +'<div class="step3"><div class="opt-icon">'+mi("bolt")+'</div><div><div class="opt-title">जब चाहें, जितने दिन चाहें रिचार्ज</div><div class="opt-sub">1, 7, 14 या 28 दिन</div></div></div>'
+      +'<div class="step3"><div class="opt-icon">'+mi("groups")+'</div><div><div class="opt-title">पूरा परिवार चलाए</div><div class="opt-sub">8–12 डिवाइस</div></div></div></div></div>'
+      +foot('<button class="cta" data-act="next">खर्चा कितना होगा?</button>')},
+    {id:"b4", html:sbar()+tbar(true,"शुरू करने के लिए",false)
+      +'<div class="body"><div class="card"><div class="row"><span class="lbl">विज़िट कन्फर्म करने के लिए</span><span class="val">₹399</span></div><div class="divider"></div><div class="row"><span class="lbl">नेट-बॉक्स सिक्योरिटी <span style="color:var(--positive);font-size:11px;font-weight:700">वापसी-योग्य</span></span><span class="val">₹500</span></div><div class="divider"></div><div class="row"><span class="lbl">रिचार्ज (बाद में)</span><span class="val">₹25+</span></div></div>'
+      +'<div class="trust">'+mi("verified_user")+'<p>नेट-बॉक्स वापस करने पर ₹500 पूरे वापस मिल जाते हैं।</p></div></div>'
+      +foot('<button class="cta" data-act="next">₹399 देकर बुक करें</button>')},
+    {id:"b5", html:sbar()+tbar(true,"आगे की प्रक्रिया के लिए",false)
+      +'<div class="body"><div class="flabel">आपका मोबाइल नंबर</div><div class="input">98765 43210</div>'
+      +'<div class="flabel" style="margin-top:14px">आपका नाम</div><div class="input">Rohit Sharma</div>'
+      +'<p class="support">इसी नंबर पर आगे की हर जानकारी मिलेगी।</p></div>'
+      +foot('<button class="cta" data-act="next">₹399 का भुगतान करें</button>')},
+    {id:"b6", html:sbar()+tbar(true,"वेरिफ़िकेशन",false)
+      +'<div class="body"><h1 class="s">OTP डालें</h1><p class="support">98765 43210 पर भेजे गए 4 अंक डालें</p>'
+      +'<div class="otp-row"><div class="otp-box filled">4</div><div class="otp-box filled">2</div><div class="otp-box filled">9</div><div class="otp-box"></div></div>'
+      +'<p class="support center" style="margin-top:14px">28 सेकंड में दोबारा भेजें</p></div>'
+      +foot('<button class="cta" data-act="next">वेरीफाई करें</button>')},
+    {id:"b7", html:sbar()+tbar(true,"लोकेशन कन्फर्म करें",false)
+      +'<div class="body"><div style="display:flex;justify-content:center;margin:8px 0 14px"><span class="material-icons" style="font-size:54px;color:var(--brand)">where_to_vote</span></div>'
+      +'<h1 class="s center">पेमेंट से पहले नेट लगवाने की<br>लोकेशन कन्फर्म करें</h1><p class="support center">ताकि आपका नेट सही पते पर लगे।</p>'
+      +'<div class="card" style="margin-top:16px"><div class="row"><span class="lbl">'+mi("place")+' पता</span><span class="val" style="font-weight:500">12-A, सेक्टर 4</span></div></div></div>'
+      +foot('<button class="cta" data-act="next">मैं लोकेशन पर हूँ</button><button class="cta ghost">अभी लोकेशन पर नहीं हूँ</button>')},
+    {id:"b8", html:sbar()+tbar(true,"भुगतान",false)
+      +'<div class="body"><h1 class="s">₹399 के भुगतान का<br>तरीका चुनें</h1>'
+      +'<div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">'
+      +'<div class="opt sel"><div class="opt-radio"></div><div class="opt-icon">'+mi("account_balance_wallet")+'</div><div><div class="opt-title">UPI / ऑनलाइन भुगतान</div><div class="opt-sub">GPay, PhonePe, कार्ड</div></div></div>'
+      +'<div class="opt"><div class="opt-radio"></div><div class="opt-icon">'+mi("qr_code_2")+'</div><div><div class="opt-title">UPI/कार्ड नहीं है?</div><div class="opt-sub">QR / WhatsApp से</div></div></div></div></div>'
+      +foot('<button class="cta" data-act="next">₹399 भुगतान करें</button>')},
+    {id:"b9", cls:"new-screen", flag:"New screen", flagType:"new", html:sbar()+tbar(true,"",true)
+      +'<div class="body"><div style="display:flex;justify-content:center;margin:8px 0 14px"><span class="material-icons" style="font-size:54px;color:var(--brand)">groups</span></div>'
+      +'<h1 class="s">सेटअप के समय घर पर<br>कौन होगा?</h1><p class="support">हमारा साथी नेट लगाने आएगा — घर पर किसी का होना ज़रूरी है।</p>'
+      +'<div style="display:flex;flex-direction:column;gap:10px;margin-top:18px">'
+      +'<div class="opt sel"><div class="opt-radio"></div><div class="opt-icon">'+mi("person")+'</div><div><div class="opt-title">मैं खुद रहूँगा/रहूँगी</div><div class="opt-sub">98XXXXXX10</div></div></div>'
+      +'<div class="opt"><div class="opt-radio"></div><div class="opt-icon">'+mi("group")+'</div><div><div class="opt-title">कोई और रहेगा</div><div class="opt-sub">उनका नाम और नंबर दें</div></div></div></div></div>'
+      +foot('<button class="cta" data-act="next">अगला कदम</button>')},
+    {id:"b10", html:sbar()+tbar(false,"धैर्य रखें",false)
+      +'<div class="body center" style="justify-content:center"><div class="ring"></div><h1 class="s center">धैर्य रखें</h1><p class="support center">₹399 भुगतान की स्थिति जाँची जा रही है</p></div>'
+      +foot('<button class="cta" data-act="next">भुगतान सफल (डेमो)</button>')},
+    {id:"b11", html:sbar()+tbar(true,"नेट का नाम",false)
+      +'<div class="body"><h1 class="s">घर के नेट का एक<br>अच्छा-सा नाम रखें</h1><p class="support">ये नाम आपके घर के नेट को पहचान देगा।</p>'
+      +'<div style="display:flex;flex-direction:column;gap:10px;margin-top:16px"><div class="opt sel"><div class="opt-radio"></div><div class="opt-title">Wiom_Sharma_5G</div></div><div class="opt"><div class="opt-radio"></div><div class="opt-title">Sharma_Home</div></div></div>'
+      +'<div class="input" style="color:var(--text-disabled)">या अपनी पसंद का नाम लिखें</div></div>'
+      +foot('<button class="cta" data-act="next">नाम सेव करें</button>')},
+    {id:"b12", html:sbar()+tbar(false,"",false)
+      +'<div class="body center" style="justify-content:center"><div class="success-circle">'+mi("celebration")+'</div><h1 class="s center">अब घर का नेट<br>पक्का हुआ! 🎉</h1><p class="support center">₹399 भुगतान सफल · बाकी प्रक्रिया अब चैट में।</p></div>'
+      +foot('<button class="cta" data-act="go" data-to="install:c1">'+mi("chat")+' चैट खोलें</button>')}
+  ]});
+
+/* ===== INSTALLATION (chat) ===== */
+function chat(state,live,inner){return sbar()+csticky(state,live?'live':'')+'<div class="chat-body">'+inner+'</div>'+cinput();}
+function chatW(state,inner){return sbar()+csticky(state,'warn')+'<div class="chat-body">'+inner+'</div>'+cinput();}
+FLOWS.push({ id:"install", group:"नेट लगवाना", nav:"इंस्टॉलेशन (चैट)", icon:"chat", eb:"बुकिंग → इंस्टॉलेशन", title:"इंस्टॉलेशन (चैट)",
+  screens:[
+    {id:"c1", html:chat("सेटअप बाकी · #WB-48213",false,
+      '<div class="day-sep">आज</div><div class="bubble bot">नमस्ते Rohit जी! 👋 आपकी बुकिंग पक्की हो गई। अब नेट लगने का दिन तय कर लेते हैं।<span class="time">4:30 PM</span></div>'
+      +'<div class="bubble bot"><div class="b-title">'+mi("event")+'नेट कब लगवाना है?</div>अपने हिसाब से दिन और समय चुनें।<button class="chat-cta" data-act="next">दिन चुनें</button><span class="time">4:30 PM</span></div>')},
+    {id:"c2", cls:"imp-screen", flag:"Improved", flagType:"imp", html:sbar()+tbar(true,"नेट कब लगवाना है?",false)
+      +'<div class="body"><div><span class="pill warn">'+mi("schedule")+' 47 घंटे में जवाब दें</span></div>'
+      +'<div class="daypick"><div class="day sel"><div class="dn">गुरु</div><div class="dd">12</div></div><div class="day"><div class="dn">शुक्र</div><div class="dd">13</div></div><div class="day"><div class="dn">शनि</div><div class="dd">14</div></div><div class="day"><div class="dn">रवि</div><div class="dd">15</div></div></div>'
+      +'<div class="flabel" style="margin-top:16px">समय चुनें</div>'
+      +'<div class="slot-grid"><div class="slot sel"><div class="d">दोपहर</div><div class="t">2:00 – 4:00</div></div><div class="slot"><div class="d">सुबह</div><div class="t">10:00 – 12:00</div></div><div class="slot"><div class="d">शाम</div><div class="t">4:00 – 6:00</div></div><div class="slot"><div class="d">सुबह जल्दी</div><div class="t">8:00 – 10:00</div></div></div></div>'
+      +foot('<button class="cta" data-act="next">स्लॉट कन्फर्म करें</button><button class="cta ghost">इनमें से कोई नहीं चलेगा</button>')},
+    {id:"c3", html:chat("स्लॉट कन्फर्म",false,
+      '<div class="bubble me">गुरुवार, 12 जून · दोपहर 2–4 बजे<span class="time">6:40 PM</span></div>'
+      +'<div class="bubble bot"><div class="b-title">'+mi("event_available")+'आपका इंस्टॉलेशन तय हो गया!</div>गुरुवार, 12 जून · दोपहर 2–4 बजे<div class="msg-card"><div class="row"><span class="lbl">पता</span><span class="val">12-A, सेक्टर 4</span></div></div>उस दिन सुबह आपका टेक्नीशियन असाइन होगा।<button class="chat-cta" data-act="next">ठीक है</button><button class="chat-cta sec">स्लॉट बदलें</button><span class="time">6:40 PM</span></div>')},
+    {id:"c4", html:chat("साथी असाइन हो रहा है",false,
+      '<div class="bubble bot"><div class="b-title">'+mi("travel_explore")+'आपके इलाके का साथी ढूँढ रहे हैं</div>आमतौर पर 2 घंटे में मिल जाता है — आपको कुछ नहीं करना।<div class="chat-mini-map"><div class="route"></div><span class="material-icons pa">person_pin_circle</span><span class="material-icons pb">home</span></div><button class="chat-cta" data-act="next">आगे (डेमो)</button><span class="time">अभी</span></div>')},
+    {id:"c5", html:chat("आज · 2–4 बजे · टेक्नीशियन रास्ते में",false,
+      '<div class="bubble bot"><div class="b-title">'+mi("engineering")+'आपका टेक्नीशियन रास्ते में है</div>लगभग 35 मिनट में पहुँचेंगे।<div class="chat-tech"><div class="tp">रा</div><div><div class="tn">राजेश कुमार</div><div class="tm">'+mi("star")+'4.8 · 320 इंस्टॉल</div></div><div class="cb">'+mi("call")+'</div></div><button class="chat-cta" data-act="next">आगे</button><span class="time">1:25 PM</span></div>')},
+    {id:"c6", html:sbar()+tbar(true,"बिल का विवरण",false)
+      +'<div class="body"><div class="card"><div class="row"><span class="lbl">नेट-बॉक्स सिक्योरिटी</span><span class="val">₹500</span></div><div class="divider"></div><div class="row"><span class="lbl" style="font-weight:700;color:var(--text)">कुल देय</span><span class="val" style="color:var(--brand);font-size:18px">₹500</span></div></div>'
+      +'<div class="trust">'+mi("verified_user")+'<p>नेट-बॉक्स वापस करने पर ₹500 पूरे वापस मिल जाते हैं।</p></div></div>'
+      +foot('<button class="cta" data-act="next">₹500 भुगतान करें</button>')},
+    {id:"c7", html:chat("इंस्टॉलेशन चल रहा है",true,
+      '<div class="bubble bot"><div class="b-title">'+mi("build")+'राजेश आपके घर पहुँच गए</div>इंस्टॉलेशन शुरू।<div class="msg-card"><div class="row"><span class="val" style="color:var(--positive)">✓ नेट-बॉक्स लग गया</span></div><div class="row"><span class="val" style="color:var(--positive)">✓ केबल और पावर</span></div><div class="row"><span class="lbl">… स्पीड टेस्ट चल रहा है</span></div></div><button class="chat-cta" data-act="next">आगे</button><span class="time">2:18 PM</span></div>')},
+    {id:"c8", cls:"imp-screen", flag:"Improved", flagType:"imp", html:sbar()+tbar(false,"नेट की स्पीड",false)
+      +'<div class="body center" style="justify-content:center"><div class="gauge"><div class="gauge-inner"><div class="gauge-num">32</div><div class="gauge-unit">Mbps डाउन</div></div></div>'
+      +'<h1 class="s center">आपका नेट बढ़िया चल रहा है</h1><div style="margin-top:10px"><span class="pill green">'+mi("verified")+' व्योम द्वारा सत्यापित</span></div></div>'
+      +foot('<button class="cta" data-act="next">आगे बढ़ें</button>')},
+    {id:"c9", html:chat("नेट चालू है",true,
+      '<div class="bubble bot"><div class="b-title">'+mi("celebration")+'बधाइयाँ! आपका इंटरनेट चालू है</div>Wiom_Sharma_5G · पासवर्ड इस फ़ोन में सेव।<button class="chat-cta">परिवार के साथ शेयर करें</button><button class="chat-cta sec" data-act="go" data-to="recharge:r1">रिचार्ज विकल्प देखें</button><span class="time">2:34 PM</span></div>')}
+  ]});
+
+/* ===== RECHARGE ===== */
+FLOWS.push({ id:"recharge", group:"सेवा और खाता", nav:"रिचार्ज", icon:"autorenew", eb:"रिचार्ज", title:"रिचार्ज",
+  screens:[
+    {id:"r1", html:sbar()+tbar(true,"रिचार्ज प्लान",false)
+      +'<div class="body"><span class="eyebrow">'+mi("bolt")+'अपना प्लान चुनें</span><h1 class="s">कौन-सा रिचार्ज करना है?</h1><p class="support">जितने दिन का चाहें — एक दिन का भी चलेगा।</p>'
+      +'<div class="conn sel" style="margin-top:14px"><div class="conn-icon">'+mi("wifi")+'</div><div><div class="conn-name">Wiom_Sharma_5G</div><div class="conn-sub">होम · 27 दिन बाकी</div></div></div>'
+      +'<div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">'
+      +'<div class="opt sel"><div class="opt-radio"></div><div style="flex:1"><div class="opt-title">30 दिन · अनलिमिटेड</div><div class="opt-sub">सबसे लोकप्रिय</div></div><span class="val" style="font-size:15px">₹399</span></div>'
+      +'<div class="opt"><div class="opt-radio"></div><div style="flex:1"><div class="opt-title">7 दिन · अनलिमिटेड</div><div class="opt-sub">छोटी अवधि</div></div><span class="val" style="font-size:15px">₹129</span></div>'
+      +'<div class="opt"><div class="opt-radio"></div><div style="flex:1"><div class="opt-title">1 दिन · अनलिमिटेड</div><div class="opt-sub">आज भर के लिए</div></div><span class="val" style="font-size:15px">₹25</span></div></div>'
+      +'<div class="trust">'+mi("check_circle")+'<p>कोई भी रिचार्ज आपका नेट तुरंत चालू कर देता है — चाहे 1 दिन का हो या 30 का।</p></div></div>'
+      +foot('<button class="cta" data-act="next">आगे बढ़ें'+mi("arrow_forward")+'</button>')},
+    {id:"r2", html:sbar()+tbar(true,"बिल का विवरण",false)
+      +'<div class="body"><div class="card"><div class="row"><span class="lbl">30 दिन का प्लान</span><span class="val">₹399</span></div><div class="divider"></div><div class="row"><span class="lbl">कूपन छूट</span><span class="val" style="color:var(--positive)">−₹0</span></div><div class="divider"></div><div class="row"><span class="lbl" style="font-weight:700;color:var(--text)">कुल देय</span><span class="val" style="color:var(--brand);font-size:18px">₹399</span></div></div></div>'
+      +foot('<button class="cta" data-act="next">भुगतान करें (₹399)</button>')},
+    {id:"r3", html:sbar()+tbar(true,"भुगतान",false)
+      +'<div class="body"><h1 class="s">₹399 के भुगतान का<br>तरीका चुनें</h1><div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">'
+      +'<div class="opt sel"><div class="opt-radio"></div><div class="opt-icon">'+mi("account_balance_wallet")+'</div><div><div class="opt-title">UPI / ऑनलाइन</div></div></div>'
+      +'<div class="opt"><div class="opt-radio"></div><div class="opt-icon">'+mi("qr_code_2")+'</div><div><div class="opt-title">UPI/कार्ड नहीं है?</div></div></div></div></div>'
+      +foot('<button class="cta" data-act="next">₹399 भुगतान करें</button>')},
+    {id:"r4", html:sbar()+tbar(false,"धैर्य रखें",false)
+      +'<div class="body center" style="justify-content:center"><div class="ring"></div><h1 class="s center">धैर्य रखें</h1><p class="support center">भुगतान की स्थिति जाँची जा रही है</p></div>'
+      +foot('<button class="cta" data-act="next">भुगतान सफल (डेमो)</button>')},
+    {id:"r5", html:sbar()+tbar(false,"",false)
+      +'<div class="body center" style="justify-content:center"><div class="success-circle">'+mi("check_circle")+'</div><h1 class="s center">भुगतान सफल! 🎉</h1><p class="support center">₹399 · 30 दिन जुड़ गया · Wiom_Sharma_5G</p></div>'
+      +foot('<button class="cta" data-act="go" data-to="manage:m1">खाता देखें</button><button class="cta ghost" data-act="go" data-to="booking:b1">शुरू से देखें</button>')}
+  ]});
+
+/* ===== ACCOUNT / MANAGE ===== */
+FLOWS.push({ id:"manage", group:"सेवा और खाता", nav:"मैनेज / खाता", icon:"account_circle", eb:"मैनेज", title:"मैनेज / खाता",
+  screens:[
+    {id:"m1", html:sbar()+tbar(true,"मैनेज करें",false)
+      +'<div class="body"><div class="card"><div class="row"><span class="lbl">रजिस्टर्ड नाम</span><span class="val">Rohit Sharma</span></div><div class="divider"></div><div class="row"><span class="lbl">फ़ोन नं.</span><span class="val">+91 98••• ••210</span></div></div>'
+      +'<div class="flabel" style="margin-top:16px">आपके 2 कनेक्शन</div>'
+      +'<div class="conn sel" style="margin-top:8px"><div class="conn-icon">'+mi("wifi")+'</div><div style="flex:1"><div class="conn-name">Wiom_Sharma_5G</div><div class="conn-sub">होम · चालू</div></div>'+mi("check_circle").replace("material-icons","material-icons")+'</div>'
+      +'<div class="conn"><div class="conn-icon">'+mi("wifi")+'</div><div style="flex:1"><div class="conn-name">Wiom_Shop_2G</div><div class="conn-sub">दुकान · 5 दिन बाकी</div></div></div>'
+      +'<div style="margin-top:8px">'
+      +'<div class="listrow"><div class="li">'+mi("wifi")+'</div><div class="lt">नेट का नाम</div><span class="chev">'+mi("chevron_left")+'</span></div>'
+      +'<div class="listrow"><div class="li">'+mi("lock")+'</div><div class="lt">नेट पासवर्ड</div><span class="chev">'+mi("chevron_left")+'</span></div>'
+      +'<div class="listrow" data-act="go" data-to="recharge:r1"><div class="li">'+mi("autorenew")+'</div><div class="lt">रिचार्ज करें</div><span class="chev">'+mi("chevron_left")+'</span></div>'
+      +'<div class="listrow" data-act="go" data-to="exit:e1"><div class="li">'+mi("inventory_2")+'</div><div class="lt">नेट-बॉक्स वापस करें</div><span class="chev">'+mi("chevron_left")+'</span></div>'
+      +'<div class="listrow"><div class="li">'+mi("logout")+'</div><div class="lt">लॉग आउट</div><span class="chev">'+mi("chevron_left")+'</span></div></div></div>'
+      +'<div class="footer"></div>'}
+  ]});
+
+/* ===== EXIT / REFUND ===== */
+FLOWS.push({ id:"exit", group:"विदाई", nav:"नेट-बॉक्स वापसी", icon:"logout", eb:"विदाई और रिफंड", title:"नेट-बॉक्स वापसी",
+  screens:[
+    {id:"e1", html:sbar()+tbar(true,"नेट-बॉक्स वापसी",false)
+      +'<div class="body"><h1 class="s">नेट-बॉक्स वापस करने<br>का तरीका चुनें</h1><div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">'
+      +'<div class="opt"><div class="opt-radio"></div><div class="opt-icon">'+mi("storefront")+'</div><div><div class="opt-title">खुद से जमा करें</div><div class="opt-sub">पास के व्योम केयर सेंटर पर</div></div></div>'
+      +'<div class="opt sel"><div class="opt-radio"></div><div class="opt-icon">'+mi("local_shipping")+'</div><div><div class="opt-title">घर से पिकअप करवाएं</div><div class="opt-sub">वापस होते ही रिफंड</div></div></div></div></div>'
+      +foot('<button class="cta" data-act="next">पिकअप के लिए UPI ID दें</button>')},
+    {id:"e2", html:sbar()+tbar(true,"रिफंड UPI",false)
+      +'<div class="body"><h1 class="s">रिफंड के लिए UPI ID</h1><div class="input" style="margin-top:14px">sharma@okhdfc</div><p class="support">उदाहरण: username@bank</p>'
+      +'<div style="margin-top:10px"><span class="pill green">'+mi("check_circle")+' वेरीफाई हो गया</span></div></div>'
+      +foot('<button class="cta" data-act="next">UPI ID सेव करें</button>')},
+    {id:"e3", html:sbar()+tbar(true,"पिकअप विवरण",false)
+      +'<div class="body"><p class="support" style="margin-top:4px">घर से नेट-बॉक्स पिक करने व्योम एक्सपर्ट आएँगे</p>'
+      +'<div class="card" style="margin-top:12px"><div class="row"><span class="lbl">नेट-बॉक्स सिक्योरिटी</span><span class="val">₹500</span></div><div class="divider"></div><div class="row"><span class="lbl">घर से पिक करने का शुल्क</span><span class="val">−₹50</span></div><div class="divider"></div><div class="row"><span class="lbl" style="font-weight:700;color:var(--text)">आपका रिफंड</span><span class="val" style="color:var(--positive);font-size:18px">₹450</span></div></div>'
+      +'<div class="trust">'+mi("verified_user")+'<p>नेट-बॉक्स वापस होते ही रिफंड आपके UPI पर आ जाएगा।</p></div></div>'
+      +foot('<button class="cta" data-act="next">पिकअप कन्फर्म करें</button>')},
+    {id:"e4", html:sbar()+tbar(false,"",false)
+      +'<div class="body center" style="justify-content:center"><div class="success-circle">'+mi("inventory_2")+'</div><h1 class="s center">पिकअप तय हो गया</h1><p class="support center">₹450 रिफंड — नेट-बॉक्स वापस होते ही 3–5 दिन में आपके UPI पर।</p></div>'
+      +foot('<button class="cta" data-act="go" data-to="booking:b1">शुरू से देखें</button>')}
+  ]});
+
+/* ===== CONTINUITY (posture-driven chat) ===== */
+FLOWS.push({ id:"continuity", group:"सेवा और खाता", nav:"निरंतरता (चैट)", icon:"favorite", eb:"रिचार्ज / निरंतरता", title:"निरंतरता",
+  screens:[
+    {id:"co1", html:chat("चालू है · 12 दिन बाकी",true,
+      '<div class="day-sep">आज</div><div class="bubble bot">आपका नेट बढ़िया चल रहा है 🎉 कुछ भी ज़रूरत हो तो यहीं पूछ लें।<button class="chat-cta" data-act="next">ठीक है</button><span class="time">10:00 AM</span></div>')},
+    {id:"co2", cls:"imp-screen", flag:"अब ट्रिगर होता है", flagType:"imp", html:chat("चालू है · 2 दिन बाकी",true,
+      '<div class="bubble bot imp-msg"><div class="b-title">'+mi("event")+'2 दिन में रिचार्ज</div>आपका मौजूदा रिचार्ज 2 दिन में पूरा हो रहा है। जब सही लगे, आसानी से रिचार्ज कर सकते हैं।<button class="chat-cta" data-act="next">रिचार्ज देखें'+mi("arrow_forward")+'</button><span class="time">9:00 AM</span></div>')},
+    {id:"co3", cls:"imp-screen", flag:"फिर से फ़्रेम किया", flagType:"imp", html:chatW("रिचार्ज खत्म · चालू करने के लिए तैयार",
+      '<div class="bubble bot imp-msg"><div class="b-title">'+mi("pause_circle")+'आपका रिचार्ज खत्म हो गया</div>कोई बात नहीं — आपका कनेक्शन सुरक्षित है। जब चाहें रिचार्ज करें, नेट तुरंत चालू हो जाएगा।<button class="chat-cta" data-act="next">रिचार्ज करें'+mi("arrow_forward")+'</button><span class="time">10:00 AM</span></div>')},
+    {id:"co4", cls:"new-screen", flag:"नया संदेश", flagType:"new", html:chatW("कनेक्शन सुरक्षित है",
+      '<div class="bubble bot new-msg"><div class="b-title">'+mi("help_outline")+'आगे कैसे चलना चाहेंगे?</div>कुछ दिन से नेट बंद है। हम सिर्फ़ समझना चाहते हैं कि आप क्या चाहते हैं — कोई जल्दी नहीं।<button class="chat-cta" data-act="go" data-to="recharge:r1">रिचार्ज करके चालू रखूँ</button><button class="chat-cta sec" data-act="next">कुछ दिन के लिए रोकना है</button><button class="chat-cta sec">अभी नहीं चाहिए</button><span class="time">9:00 AM</span></div>')},
+    {id:"co5", cls:"new-screen", flag:"नया", flagType:"new", html:chat("रोका हुआ है · कभी भी चालू करें",false,
+      '<div class="bubble bot new-msg"><div class="b-title">'+mi("notifications_off")+'आपका नेट रोक दिया गया है</div>अब हम आपको रिमाइंडर नहीं भेजेंगे। आपका कनेक्शन सुरक्षित है — जब चाहें, एक टैप में चालू करें।<button class="chat-cta" data-act="go" data-to="recharge:r1">अभी चालू करें</button><span class="time">अभी</span></div>')}
+  ]});
+
+/*MORE*/
+
+/* ===== engine ===== */
+var REG={},ORDER=[];
+function reindex(){REG={};ORDER=[];FLOWS.forEach(function(f){f.screens.forEach(function(s,i){REG[f.id+'/'+s.id]={f:f,s:s,i:i};});ORDER.push(f.id);});}
+var cur={f:null,i:0},hist=[];
+function curKey(){return cur.f.id+'/'+cur.f.screens[cur.i].id;}
+function render(){
+  var s=cur.f.screens[cur.i];
+  var ph=document.getElementById('phone');
+  ph.className='phone'+(s.cls?' '+s.cls:'');
+  ph.innerHTML=(s.flag?'<div class="flag '+(s.flagType||'new')+'">'+s.flag+'</div>':'')+s.html;
+  document.getElementById('prog').textContent=(cur.i+1)+' / '+cur.f.screens.length;
+  document.getElementById('back').disabled=hist.length===0;
+  document.getElementById('fh').innerHTML='<div class="eb">'+cur.f.eb+'</div><h2>'+cur.f.title+'</h2>';
+  document.querySelectorAll('.navbtn').forEach(function(n){n.classList.toggle('active',n.getAttribute('data-flow')===cur.f.id);});
+  try{history.replaceState(null,'','#'+curKey());}catch(e){}
+}
+function goKey(k){k=(k||'').replace(':','/');if(!REG[k])return;hist.push(curKey());cur={f:REG[k].f,i:REG[k].i};render();}
+function nextScreen(){if(cur.i<cur.f.screens.length-1){hist.push(curKey());cur.i++;render();return;}var oi=ORDER.indexOf(cur.f.id);if(oi<ORDER.length-1){hist.push(curKey());cur={f:FLOWS[oi+1],i:0};render();}}
+function back(){if(!hist.length)return;var k=hist.pop();cur={f:REG[k].f,i:REG[k].i};render();}
+function startFlow(id){var f=FLOWS.filter(function(x){return x.id===id;})[0];if(!f)return;hist=[];cur={f:f,i:0};render();}
+document.getElementById('phone').addEventListener('click',function(e){var el=e.target.closest('[data-act]');if(!el)return;var a=el.getAttribute('data-act');if(a==='next')nextScreen();else if(a==='back')back();else if(a==='go')goKey(el.getAttribute('data-to'));});
+document.getElementById('back').onclick=back;
+document.getElementById('restart').onclick=function(){startFlow(cur.f.id);};
+function side(){var groups=[],seen={};FLOWS.forEach(function(f){if(!seen[f.group]){seen[f.group]=[];groups.push(f.group);}seen[f.group].push(f);});
+  var h='<div class="brand"><div class="blogo">W</div><div><div class="bname">व्योम · Flows</div><div class="bsub">Interactive · हिंदी</div></div></div>';
+  groups.forEach(function(g){h+='<div class="navlbl">'+g+'</div>';seen[g].forEach(function(f,i){h+='<button class="navbtn" data-flow="'+f.id+'" onclick="startFlow(\''+f.id+'\')">'+mi(f.icon)+' '+f.nav+'<span class="n">'+(i+1)+'</span></button>';});});
+  document.getElementById('side').innerHTML=h;}
+reindex();side();
+var hash=(location.hash||'').replace('#','');if(hash&&REG[hash]){cur={f:REG[hash].f,i:REG[hash].i};}else{cur={f:FLOWS[0],i:0};}render();
+</script>
+</body>
+</html>
